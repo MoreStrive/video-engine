@@ -1,0 +1,27 @@
+id: example-channel
+name: "Example Channel"
+language: en-US
+youtube_credential: yt_example_channel   # khóa tham chiếu tới storage/secrets, không phải token
+positioning:
+  niche: "Disasters, accidents and the rules written after them; plus Americana"
+  audience: "US adults 18-45, curiosity-driven"
+  tone: "calm, precise, lightly dry humor; no sensationalism"
+  banned_topics: ["graphic violence detail", "medical advice"]
+voice:
+  model: chatterbox
+  reference_sample: voices/narrator.wav
+  speed: 1.0
+  pronunciations: { "Tenerife": "ten-uh-REEF" }
+formats: [explainer-long, shorts-cutdown]
+style: flat-vector
+approval_gates: [topic, script, final]    # bắt buộc phải có 'final'
+cadence: { videos_per_week: 2, publish_slots_us_eastern: ["Tue 12:00", "Fri 18:00"] }
+idea_sources:
+  youtube_seed_channels: ["@AverdictYt", "@InkFrameYT"]
+  subreddits: ["todayilearned", "CatastrophicFailure"]
+  keywords: ["written in blood", "every state"]
+packaging:
+  title_patterns: ["Every {X} Explained", "The Worst {X} From Every US State"]
+  thumbnail_template: bold-object-label
+budgets: { claude_tokens_per_episode: 5000000, gpu_minutes_per_episode: 60 }
+models: {}

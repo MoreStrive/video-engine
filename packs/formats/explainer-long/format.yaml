@@ -1,0 +1,6 @@
+id: explainer-long
+kind: long
+aspect: "16:9"            # luôn để trong ngoặc kép: YAML hiểu 16:9 không ngoặc là số
+target_minutes: [15, 20]
+target_words: [2200, 3000]
+structure: [hook, chapters, recap, cta]

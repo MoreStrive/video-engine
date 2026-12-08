@@ -1,0 +1,9 @@
+id: shorts-cutdown
+kind: short
+aspect: "9:16"
+derive_from: explainer-long
+shorts:
+  count: 3
+  min_seconds: 30
+  max_seconds: 59
+  allow_hook_line: true
