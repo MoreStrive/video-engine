@@ -19,12 +19,15 @@ from engine.core.states import (
     GATE_AT,
     HOLD_STATES,
     PASSTHROUGH,
+    PIPELINE,
     REJECT_TARGET,
+    REVISABLE,
     SIDE_STATES,
     WORK,
     State,
     downstream_kinds,
     next_state,
+    state_index,
 )
 from engine.util import utc_now
 from engine.workers.base import TransientError, Worker, WorkerContext
@@ -145,6 +148,52 @@ class Orchestrator:
                 self.artifacts.mark_stale(episode.id, downstream_kinds(WORK[target].produces))
                 self.episodes.set_state(episode.id, target, now, note=note)
         return self.advance(episode.id)
+
+    def startup(self) -> int:
+        """Call once when the worker process starts (e.g. after a reboot)."""
+        recovered = self.jobs.recover_running(self.clock())
+        for episode in self.episodes.list_active():
+            self.advance(episode.id)
+        return recovered
+
+    def resume(self, episode_id: str) -> Episode:
+        episode = self.episodes.get(episode_id)
+        if episode.state not in (State.FAILED, State.BLOCKED) or episode.resume_state is None:
+            raise ValueError(f"only FAILED or BLOCKED episodes can resume (state is {episode.state})")
+        last_job = self.jobs.latest_for(episode.id, episode.resume_state)
+        note = last_job.note if last_job is not None else ""
+        self.episodes.set_state(episode.id, episode.resume_state, self.clock(), note=note)
+        return self.advance(episode.id)
+
+    def revise(self, episode_id: str, kind: str, data: bytes, ext: str) -> Episode:
+        """Replace an artifact by hand. Everything after it goes stale."""
+        if kind not in REVISABLE:
+            raise ValueError(f"'{kind}' cannot be revised by hand; allowed: {sorted(REVISABLE)}")
+        episode = self.episodes.get(episode_id)
+        effective = (
+            episode.resume_state if episode.state in (State.FAILED, State.BLOCKED) else episode.state
+        )
+        if effective is None or effective not in PIPELINE:
+            raise ValueError(f"cannot revise an episode in state {episode.state}")
+        target = REVISABLE[kind]
+        if state_index(effective) < state_index(target):
+            raise ValueError(f"no {kind} to revise yet (episode is at {effective})")
+        if state_index(effective) >= state_index(State.UPLOADING):
+            raise ValueError(f"cannot revise an episode in state {effective}: upload has started")
+        now = self.clock()
+        self.jobs.cancel_open(episode.id, now)
+        self.approvals.expire_pending(episode.id, now)
+        self.artifacts.mark_stale(episode.id, downstream_kinds(kind))
+        self.artifacts.put(episode, kind, data, ext, now)
+        self.episodes.set_state(episode.id, target, now, note=f"{kind} revised by hand")
+        return self.advance(episode.id)
+
+    def mark_published(self, episode_id: str) -> Episode:
+        """v1: the human publishes in YouTube Studio, then records it here."""
+        episode = self.episodes.get(episode_id)
+        if episode.state != State.UPLOADED_PRIVATE:
+            raise ValueError(f"episode must be UPLOADED_PRIVATE to publish (state is {episode.state})")
+        return self.episodes.set_state(episode.id, State.PUBLISHED, self.clock())
 
     # ---- job execution -------------------------------------------------
 
