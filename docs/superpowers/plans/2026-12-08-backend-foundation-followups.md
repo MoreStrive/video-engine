@@ -32,3 +32,8 @@ Rút ra từ review cuối của nhánh `feat/backend-foundation`.
 ## Khác
 
 - Pack pin dùng HEAD của repo (bỏ qua thay đổi chưa commit); sau này pin hash theo từng pack.
+
+## Còn lại sau review cuối (SP5)
+
+- Trong `run_once`, các nhánh "job không còn hiện hành" (thành công, vượt ngân sách, lỗi tạm thời) thoát ra mà không đóng job. Nếu episode bị chuyển trạng thái mà job không bị hủy trước, job sẽ kẹt ở RUNNING. Hiện chưa xảy ra được (`revise` luôn hủy job trước), nhưng khi có API chạy song song thì nên `cancel` job ở các nhánh này.
+- Nếu `advance()` lỗi sau khi job đã `complete`, lỗi bị nuốt và episode đứng yên tới lần `startup()` kế tiếp. Nên ghi audit hoặc đánh dấu FAILED.
