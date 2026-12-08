@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
@@ -22,8 +23,8 @@ class Usage:
     def __post_init__(self) -> None:
         if self.kind not in USAGE_KINDS:
             raise ValueError(f"unknown usage kind '{self.kind}'; allowed: {USAGE_KINDS}")
-        if self.amount < 0:
-            raise ValueError("usage amount must be >= 0")
+        if not math.isfinite(self.amount) or self.amount < 0:
+            raise ValueError("usage amount must be a finite number >= 0")
 
 
 class BudgetExceeded(Exception):

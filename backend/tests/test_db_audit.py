@@ -5,7 +5,7 @@ from datetime import datetime
 import pytest
 
 from engine.core.audit import list_events, write_event
-from engine.core.db import open_db
+from engine.core.db import SCHEMA_VERSION, open_db
 from engine.util import iso, new_id, parse_iso
 from tests.factories import NOW
 
@@ -20,6 +20,10 @@ def test_schema_creates_all_tables(conn):
 def test_pragmas_are_set(conn):
     assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+
+
+def test_schema_version_is_set(conn):
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
 
 
 def test_open_db_creates_parent_and_is_idempotent(tmp_path):

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from engine.cli import main
+from engine.core.db import open_db
 from engine.settings import load_settings
 from tests.factories import make_config_tree, profile_dict
 
@@ -29,6 +30,26 @@ def test_dry_run_reaches_uploaded_private(tmp_path, capsys):
     assert "FINAL_REVIEW -> UPLOADING" in out
     assert "Final state: UPLOADED_PRIVATE" in out
     assert (tmp_path / "storage" / "app.sqlite3").exists()
+
+
+def test_dry_run_recovers_jobs_left_running(tmp_path, capsys):
+    root = make_config_tree(tmp_path / "cfg")
+    argv = ["--root", str(root), "dry-run", "--channel", "test-channel",
+            "--storage", str(tmp_path / "storage")]
+    assert main(argv) == 0
+    conn = open_db(tmp_path / "storage" / "app.sqlite3")
+    episode_id = conn.execute("SELECT id FROM episodes").fetchone()[0]
+    with conn:
+        for n, resource in enumerate(("claude", "claude", "gpu", "render", "net")):
+            conn.execute(
+                "INSERT INTO jobs (id, episode_id, stage, worker, resource, status, next_run_at, "
+                "created_at, updated_at) VALUES (?, ?, 'IDEA_PROPOSED', 'x', ?, 'RUNNING', 't', 't', 't')",
+                (f"stuck{n}", episode_id, resource),
+            )
+    conn.close()
+    capsys.readouterr()
+    assert main(argv) == 0
+    assert "Final state: UPLOADED_PRIVATE" in capsys.readouterr().out
 
 
 def test_dry_run_unknown_channel(tmp_path, capsys):

@@ -12,7 +12,7 @@ from engine.core.approvals import APPROVED, REJECTED, Approval, ApprovalError, A
 from engine.core.artifacts import ArtifactStore
 from engine.core.budget import BudgetExceeded, BudgetGuard
 from engine.core.episodes import Episode, EpisodeRepo
-from engine.core.jobs import JobQueue
+from engine.core.jobs import Job, JobQueue, JobStatus
 from engine.core.states import (
     ARTIFACT_ORDER,
     GATE_ARTIFACTS,
@@ -153,7 +153,10 @@ class Orchestrator:
         """Call once when the worker process starts (e.g. after a reboot)."""
         recovered = self.jobs.recover_running(self.clock())
         for episode in self.episodes.list_active():
-            self.advance(episode.id)
+            try:
+                self.advance(episode.id)
+            except Exception as exc:  # noqa: BLE001 - one broken episode must not block the rest
+                self._fail_episode(episode, f"{type(exc).__name__}: {exc}")
         return recovered
 
     def resume(self, episode_id: str) -> Episode:
@@ -198,20 +201,27 @@ class Orchestrator:
     # ---- job execution -------------------------------------------------
 
     def run_once(self) -> bool:
-        now = self.clock()
-        job = self.jobs.claim_next(now)
+        job = self.jobs.claim_next(self.clock())
         if job is None:
             return False
+        try:
+            self._run_job(job)
+        except Exception as exc:  # noqa: BLE001 - never leave a claimed job RUNNING
+            self._fail(job, f"{type(exc).__name__}: {exc}")
+        return True
+
+    def _run_job(self, job: Job) -> None:
+        now = self.clock()
         episode = self.episodes.get(job.episode_id)
         if episode.state != job.stage:
             self.jobs.cancel(job.id, now)
-            return True
+            return
         stage = WORK[job.stage]
         profile = self._profile(episode)
         worker = self.workers.get(stage.worker)
         if worker is None:
-            self._fail(episode, job.id, f"ConfigurationError: no worker registered for '{stage.worker}'")
-            return True
+            self._fail(job, f"ConfigurationError: no worker registered for '{stage.worker}'")
+            return
         ctx = WorkerContext(
             episode=episode,
             profile=profile,
@@ -222,30 +232,34 @@ class Orchestrator:
         try:
             self.budget.check(episode.id, profile.budgets, worker.estimate(ctx))
         except BudgetExceeded as exc:
-            self.jobs.fail(job.id, str(exc), now)
-            self.episodes.set_state(
-                episode.id, State.BLOCKED, now, note=f"budget: {exc}", resume_state=episode.state
-            )
-            return True
+            if self._is_current(job):
+                self.jobs.fail(job.id, str(exc), now)
+                self.episodes.set_state(
+                    episode.id, State.BLOCKED, now, note=f"budget: {exc}", resume_state=episode.state
+                )
+            return
         try:
             result = worker.run(ctx)
         except TransientError as exc:
             message = f"TransientError: {exc}"
-            if not self.jobs.retry_later(job.id, message, self.clock(), self.backoff_seconds):
+            if self._is_current(job) and not self.jobs.retry_later(
+                job.id, message, self.clock(), self.backoff_seconds
+            ):
                 self.episodes.set_state(
                     episode.id, State.FAILED, self.clock(), note=message, resume_state=episode.state
                 )
-            return True
+            return
         except Exception as exc:  # noqa: BLE001 - any other failure stops the episode
-            self._fail(episode, job.id, f"{type(exc).__name__}: {exc}")
-            return True
+            self._fail(job, f"{type(exc).__name__}: {exc}")
+            return
         now = self.clock()
-        self.budget.record(episode.id, worker.name, result.usage, now)
+        self.budget.record(episode.id, worker.name, result.usage, now)  # spent either way
+        if not self._is_current(job):
+            return  # cancelled or the episode moved while the worker ran: discard
         self.artifacts.put(episode, stage.produces, result.data, result.ext, now)
         self.jobs.complete(job.id, now)
         self.episodes.set_state(episode.id, next_state(episode.state), now)
         self.advance(episode.id)
-        return True
 
     def run_until_idle(self, max_steps: int = 1000) -> int:
         steps = 0
@@ -274,7 +288,24 @@ class Orchestrator:
             inputs["previous"] = previous.path
         return inputs
 
-    def _fail(self, episode: Episode, job_id: str, message: str) -> None:
+    def _fail_episode(self, episode: Episode, message: str) -> None:
+        current = self.episodes.get(episode.id)
+        self.episodes.set_state(
+            current.id, State.FAILED, self.clock(), note=message,
+            resume_state=current.state if current.state in PIPELINE else None,
+        )
+
+    def _is_current(self, job: Job) -> bool:
+        """True while the job is still RUNNING and its episode is still at the job's stage."""
+        if self.jobs.get(job.id).status != JobStatus.RUNNING:
+            return False
+        return self.episodes.get(job.episode_id).state == job.stage
+
+    def _fail(self, job: Job, message: str) -> None:
         now = self.clock()
-        self.jobs.fail(job_id, message, now)
-        self.episodes.set_state(episode.id, State.FAILED, now, note=message, resume_state=episode.state)
+        current = self._is_current(job)
+        self.jobs.fail(job.id, message, now)
+        if current:
+            self.episodes.set_state(
+                job.episode_id, State.FAILED, now, note=message, resume_state=job.stage
+            )

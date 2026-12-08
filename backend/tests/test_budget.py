@@ -20,6 +20,9 @@ def test_usage_validates_kind_and_amount():
         Usage("dollars", 1)
     with pytest.raises(ValueError):
         Usage("claude_tokens", -1)
+    for bad in (float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            Usage("claude_tokens", bad)
 
 
 def test_record_and_spent(guard_ep):

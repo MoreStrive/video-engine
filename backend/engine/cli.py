@@ -36,6 +36,7 @@ def _dry_run(root: Path, config: ConfigSet, args: argparse.Namespace) -> int:
     conn = open_db(settings.db_path)
     try:
         orch = Orchestrator(conn, config, settings.episodes_dir, fake_workers())
+        orch.startup()
         episode = orch.create_episode(
             args.channel, args.title, {"title": args.title, "source": "dry-run"},
             pack_revision=repo_revision(root),

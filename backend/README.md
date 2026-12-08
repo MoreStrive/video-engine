@@ -30,7 +30,7 @@ Chạy thử trọn một episode bằng worker giả (không tốn tiền, khô
 cd backend && .venv/Scripts/python -m engine dry-run --channel example-channel
 ```
 
-Dữ liệu dry run nằm ở `storage/dry-run/` (đã gitignore). Đặt biến môi trường `ENGINE_STORAGE_DIR` để đổi thư mục storage mặc định.
+Dữ liệu dry run nằm ở `storage/dry-run/` (đã gitignore). Dry run luôn dùng `storage/dry-run/` trừ khi truyền `--storage <thư mục>`; biến môi trường `ENGINE_STORAGE_DIR` không ảnh hưởng đến lệnh này.
 
 ## Thêm kênh mới
 
