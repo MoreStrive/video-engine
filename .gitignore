@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / Next.js / Remotion
+node_modules/
+.next/
+out/
+dist/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local data, renders, logs
+storage/
+logs/
+*.sqlite3
+*.db
+*.mp4
+*.wav
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
