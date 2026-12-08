@@ -87,3 +87,17 @@ def test_cancel_open_and_complete(q_ep):
     assert q.get(again.id).status == JobStatus.DONE
     assert q.latest_for(ep.id, State.RENDERING).id == again.id
     assert q.latest_for(ep.id, State.VOICING) is None
+
+
+def test_cancelled_job_is_not_resurrected(q_ep):
+    q, ep = q_ep
+    job = q.enqueue(ep.id, State.RENDERING, "render", "render", NOW)
+    q.claim_next(NOW)
+    assert q.cancel_open(ep.id, NOW) == 1
+    q.complete(job.id, NOW)
+    assert q.get(job.id).status == JobStatus.CANCELLED
+    q.fail(job.id, "boom", NOW)
+    assert q.get(job.id).status == JobStatus.CANCELLED
+    assert q.retry_later(job.id, "429", NOW) is True
+    assert q.get(job.id).status == JobStatus.CANCELLED
+    assert q.claim_next(NOW + timedelta(hours=1)) is None

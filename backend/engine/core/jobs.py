@@ -137,13 +137,13 @@ class JobQueue:
         with self.conn:
             if error is None:
                 self.conn.execute(
-                    "UPDATE jobs SET status = ?, updated_at = ? WHERE id = ?",
-                    (str(status), iso(now), job_id),
+                    "UPDATE jobs SET status = ?, updated_at = ? WHERE id = ? AND status = ?",
+                    (str(status), iso(now), job_id, str(JobStatus.RUNNING)),
                 )
             else:
                 self.conn.execute(
-                    "UPDATE jobs SET status = ?, last_error = ?, updated_at = ? WHERE id = ?",
-                    (str(status), error, iso(now), job_id),
+                    "UPDATE jobs SET status = ?, last_error = ?, updated_at = ? WHERE id = ? AND status = ?",
+                    (str(status), error, iso(now), job_id, str(JobStatus.RUNNING)),
                 )
 
     def complete(self, job_id: str, now: datetime) -> None:
@@ -154,14 +154,18 @@ class JobQueue:
 
     def retry_later(self, job_id: str, error: str, now: datetime, base_seconds: float = 30) -> bool:
         job = self.get(job_id)
+        if job.status != JobStatus.RUNNING:
+            return True
         if job.attempts >= job.max_attempts:
             self.fail(job_id, error, now)
             return False
         delay = base_seconds * 2 ** (job.attempts - 1)
         with self.conn:
             self.conn.execute(
-                "UPDATE jobs SET status = ?, last_error = ?, next_run_at = ?, updated_at = ? WHERE id = ?",
-                (str(JobStatus.QUEUED), error, iso(now + timedelta(seconds=delay)), iso(now), job_id),
+                "UPDATE jobs SET status = ?, last_error = ?, next_run_at = ?, updated_at = ? "
+                "WHERE id = ? AND status = ?",
+                (str(JobStatus.QUEUED), error, iso(now + timedelta(seconds=delay)), iso(now), job_id,
+                 str(JobStatus.RUNNING)),
             )
         return True
 
