@@ -84,3 +84,24 @@ def load_test_config(root: Path, profiles: list[dict] | None = None):
     from engine.config.loader import load_config
 
     return load_config(make_config_tree(root, profiles))
+
+
+def build_orchestrator(conn, tmp_path: Path, clock, profiles: list[dict] | None = None, workers=None):
+    from engine.orchestrator import Orchestrator
+    from engine.workers.fakes import fake_workers
+
+    config = load_test_config(Path(tmp_path) / "cfg", profiles)
+    return Orchestrator(
+        conn,
+        config,
+        Path(tmp_path) / "episodes",
+        workers if workers is not None else fake_workers(),
+        clock=clock,
+    )
+
+
+def approve(orch, episode_id: str):
+    pending = orch.pending_approval(episode_id)
+    assert pending is not None, f"no pending approval; episode is {orch.episode(episode_id).state}"
+    orch.decide(pending.id, approve=True, expected_hash=pending.payload_hash)
+    return pending

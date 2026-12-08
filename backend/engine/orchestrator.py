@@ -1,0 +1,231 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+
+from engine.config.loader import ConfigSet
+from engine.config.schemas import ChannelProfile, FormatPack
+from engine.core.approvals import APPROVED, REJECTED, Approval, ApprovalError, ApprovalService
+from engine.core.artifacts import ArtifactStore
+from engine.core.budget import BudgetExceeded, BudgetGuard
+from engine.core.episodes import Episode, EpisodeRepo
+from engine.core.jobs import JobQueue
+from engine.core.states import (
+    ARTIFACT_ORDER,
+    GATE_ARTIFACTS,
+    GATE_AT,
+    HOLD_STATES,
+    PASSTHROUGH,
+    REJECT_TARGET,
+    SIDE_STATES,
+    WORK,
+    State,
+    downstream_kinds,
+    next_state,
+)
+from engine.util import utc_now
+from engine.workers.base import TransientError, Worker, WorkerContext
+
+
+class Orchestrator:
+    """The only component that moves episodes between states."""
+
+    def __init__(
+        self,
+        conn: sqlite3.Connection,
+        config: ConfigSet,
+        episodes_dir: Path,
+        workers: dict[str, Worker],
+        clock: Callable[[], datetime] = utc_now,
+        backoff_seconds: float = 30,
+    ) -> None:
+        self.conn = conn
+        self.config = config
+        self.workers = workers
+        self.clock = clock
+        self.backoff_seconds = backoff_seconds
+        self.episodes = EpisodeRepo(conn)
+        self.artifacts = ArtifactStore(conn, episodes_dir)
+        self.approvals = ApprovalService(conn)
+        self.jobs = JobQueue(conn)
+        self.budget = BudgetGuard(conn)
+
+    # ---- queries -------------------------------------------------------
+
+    def episode(self, episode_id: str) -> Episode:
+        return self.episodes.get(episode_id)
+
+    def pending_approval(self, episode_id: str) -> Approval | None:
+        pending = self.approvals.pending_for_episode(episode_id)
+        return pending[-1] if pending else None
+
+    # ---- commands ------------------------------------------------------
+
+    def create_episode(
+        self, channel_id: str, title: str, topic: dict, pack_revision: str = "unknown"
+    ) -> Episode:
+        profile = self.config.profiles.get(channel_id)
+        if profile is None:
+            raise KeyError(f"unknown channel '{channel_id}'")
+        now = self.clock()
+        episode = self.episodes.create(
+            channel_id, self.config.long_format(profile).id, title, pack_revision, now
+        )
+        data = json.dumps(topic, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
+        self.artifacts.put(episode, "topic", data, ".json", now)
+        return self.advance(episode.id)
+
+    def advance(self, episode_id: str) -> Episode:
+        """Move forward until the episode needs a human, a job, or is finished."""
+        while True:
+            episode = self.episodes.get(episode_id)
+            state = episode.state
+            now = self.clock()
+            if state in SIDE_STATES or state in HOLD_STATES:
+                return episode
+            if state in GATE_AT:
+                gate = GATE_AT[state]
+                payload_hash = self.artifacts.gate_hash(episode.id, GATE_ARTIFACTS[gate])
+                approval = self.approvals.request(episode.id, gate, payload_hash, now)
+                if str(gate) in self._profile(episode).approval_gates:
+                    return episode
+                self.approvals.decide(
+                    approval.id, approve=True, expected_hash=payload_hash,
+                    decided_by="auto", note="gate disabled in channel profile", now=now,
+                )
+                self.episodes.set_state(episode.id, next_state(state), now)
+                continue
+            if state in PASSTHROUGH:
+                self.episodes.set_state(episode.id, next_state(state), now)
+                continue
+            if state in WORK:
+                if self.jobs.open_job(episode.id) is None:
+                    stage = WORK[state]
+                    self.jobs.enqueue(
+                        episode.id, state, stage.worker, stage.resource, now, note=episode.status_note
+                    )
+                return episode
+            raise RuntimeError(f"unhandled state {state}")
+
+    def decide(
+        self,
+        approval_id: str,
+        approve: bool,
+        expected_hash: str,
+        note: str = "",
+        decided_by: str = "user",
+    ) -> Episode:
+        approval = self.approvals.get(approval_id)
+        if approval.status == (APPROVED if approve else REJECTED):
+            return self.episodes.get(approval.episode_id)
+        episode = self.episodes.get(approval.episode_id)
+        if GATE_AT.get(episode.state) != approval.gate:
+            raise ApprovalError(
+                f"episode is at {episode.state}, not at the '{approval.gate}' gate"
+            )
+        current = self.artifacts.gate_hash(episode.id, GATE_ARTIFACTS[approval.gate])
+        if current != expected_hash:
+            raise ApprovalError("the content changed since it was shown; reload and review again")
+        now = self.clock()
+        self.approvals.decide(
+            approval_id, approve=approve, expected_hash=expected_hash,
+            decided_by=decided_by, note=note, now=now,
+        )
+        if approve:
+            self.episodes.set_state(episode.id, next_state(episode.state), now)
+        else:
+            target = REJECT_TARGET[approval.gate]
+            if target == State.CANCELLED:
+                self.jobs.cancel_open(episode.id, now)
+                self.episodes.set_state(episode.id, State.CANCELLED, now, note=note)
+            else:
+                self.artifacts.mark_stale(episode.id, downstream_kinds(WORK[target].produces))
+                self.episodes.set_state(episode.id, target, now, note=note)
+        return self.advance(episode.id)
+
+    # ---- job execution -------------------------------------------------
+
+    def run_once(self) -> bool:
+        now = self.clock()
+        job = self.jobs.claim_next(now)
+        if job is None:
+            return False
+        episode = self.episodes.get(job.episode_id)
+        if episode.state != job.stage:
+            self.jobs.cancel(job.id, now)
+            return True
+        stage = WORK[job.stage]
+        profile = self._profile(episode)
+        worker = self.workers.get(stage.worker)
+        if worker is None:
+            self._fail(episode, job.id, f"ConfigurationError: no worker registered for '{stage.worker}'")
+            return True
+        ctx = WorkerContext(
+            episode=episode,
+            profile=profile,
+            format=self._format_for(profile, job.stage),
+            inputs=self._inputs(episode.id, stage.produces),
+            note=job.note,
+        )
+        try:
+            self.budget.check(episode.id, profile.budgets, worker.estimate(ctx))
+        except BudgetExceeded as exc:
+            self.jobs.fail(job.id, str(exc), now)
+            self.episodes.set_state(
+                episode.id, State.BLOCKED, now, note=f"budget: {exc}", resume_state=episode.state
+            )
+            return True
+        try:
+            result = worker.run(ctx)
+        except TransientError as exc:
+            message = f"TransientError: {exc}"
+            if not self.jobs.retry_later(job.id, message, self.clock(), self.backoff_seconds):
+                self.episodes.set_state(
+                    episode.id, State.FAILED, self.clock(), note=message, resume_state=episode.state
+                )
+            return True
+        except Exception as exc:  # noqa: BLE001 - any other failure stops the episode
+            self._fail(episode, job.id, f"{type(exc).__name__}: {exc}")
+            return True
+        now = self.clock()
+        self.budget.record(episode.id, worker.name, result.usage, now)
+        self.artifacts.put(episode, stage.produces, result.data, result.ext, now)
+        self.jobs.complete(job.id, now)
+        self.episodes.set_state(episode.id, next_state(episode.state), now)
+        self.advance(episode.id)
+        return True
+
+    def run_until_idle(self, max_steps: int = 1000) -> int:
+        steps = 0
+        while steps < max_steps and self.run_once():
+            steps += 1
+        return steps
+
+    # ---- helpers -------------------------------------------------------
+
+    def _profile(self, episode: Episode) -> ChannelProfile:
+        return self.config.profiles[episode.channel_id]
+
+    def _format_for(self, profile: ChannelProfile, stage: State) -> FormatPack:
+        if stage == State.SHORTS_CUTTING:
+            return self.config.short_format(profile)
+        return self.config.long_format(profile)
+
+    def _inputs(self, episode_id: str, produces: str) -> dict[str, Path]:
+        inputs: dict[str, Path] = {}
+        for kind in ARTIFACT_ORDER[: ARTIFACT_ORDER.index(produces)]:
+            artifact = self.artifacts.latest(episode_id, kind)
+            if artifact is not None:
+                inputs[kind] = artifact.path
+        previous = self.artifacts.latest(episode_id, produces)
+        if previous is not None:
+            inputs["previous"] = previous.path
+        return inputs
+
+    def _fail(self, episode: Episode, job_id: str, message: str) -> None:
+        now = self.clock()
+        self.jobs.fail(job_id, message, now)
+        self.episodes.set_state(episode.id, State.FAILED, now, note=message, resume_state=episode.state)
