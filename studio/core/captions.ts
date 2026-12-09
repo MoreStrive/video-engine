@@ -18,18 +18,20 @@ export function groupCaptionLines(words: Word[], maxWords = 6, maxGap = 0.6): Wo
 }
 
 export function captionLineAt(words: Word[], t: number): { words: Word[]; activeIndex: number } | null {
-  for (const line of groupCaptionLines(words)) {
-    const first = line[0];
-    const last = line[line.length - 1];
-    if (t >= first.start && t <= last.end + LINGER) {
-      let activeIndex = 0;
-      line.forEach((w, i) => {
-        if (w.start <= t) activeIndex = i;
-      });
-      return { words: line, activeIndex };
-    }
+  // Pick the last line whose first word has started, so a continuous-speech
+  // break switches over as soon as the next line begins (no stale line lingering).
+  let line: Word[] | null = null;
+  for (const candidate of groupCaptionLines(words)) {
+    if (candidate[0].start > t) break;
+    line = candidate;
   }
-  return null;
+  if (!line) return null;
+  if (t > line[line.length - 1].end + LINGER) return null;
+  let activeIndex = 0;
+  line.forEach((w, i) => {
+    if (w.start <= t) activeIndex = i;
+  });
+  return { words: line, activeIndex };
 }
 
 export function sampleWords(text: string): Word[] {

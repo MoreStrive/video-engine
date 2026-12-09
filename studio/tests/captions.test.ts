@@ -35,3 +35,10 @@ describe('sampleWords', () => {
     ]);
   });
 });
+
+describe('captionLineAt with continuous speech', () => {
+  it('switches to the next line as soon as its first word starts', () => {
+    const words = Array.from({ length: 7 }, (_, i) => w(`x${i}`, i * 0.3));
+    expect(captionLineAt(words, 1.85)).toEqual({ words: [words[6]], activeIndex: 0 });
+  });
+});
