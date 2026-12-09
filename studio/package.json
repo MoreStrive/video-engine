@@ -1,0 +1,40 @@
+{
+  "name": "video-engine-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "tsx scripts/prepare-preview.ts && remotion studio src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p .",
+    "fetch-assets": "tsx scripts/fetch-assets.ts",
+    "build-map": "tsx scripts/build-map.ts",
+    "build-registry": "tsx scripts/build-registry.ts",
+    "check-registry": "tsx scripts/build-registry.ts --check",
+    "check-component": "tsx scripts/check-component.ts",
+    "check-all": "tsx scripts/check-component.ts --all",
+    "make-fixture": "tsx scripts/make-fixture.ts",
+    "render": "tsx scripts/render.ts",
+    "bench": "tsx scripts/bench.ts"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "@remotion/layout-utils": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.549",
+    "zod": "^3.25.76",
+    "zod-to-json-schema": "^3.25.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
