@@ -1,0 +1,896 @@
+{
+  "source": "microsoft/fluentui-emoji",
+  "license": "MIT",
+  "objects": [
+    {
+      "slug": "1st-place-medal",
+      "name": "1st place medal",
+      "file": "1st-place-medal.svg"
+    },
+    {
+      "slug": "airplane",
+      "name": "Airplane",
+      "file": "airplane.svg"
+    },
+    {
+      "slug": "alarm-clock",
+      "name": "Alarm clock",
+      "file": "alarm-clock.svg"
+    },
+    {
+      "slug": "ambulance",
+      "name": "Ambulance",
+      "file": "ambulance.svg"
+    },
+    {
+      "slug": "american-football",
+      "name": "American football",
+      "file": "american-football.svg"
+    },
+    {
+      "slug": "anatomical-heart",
+      "name": "Anatomical heart",
+      "file": "anatomical-heart.svg"
+    },
+    {
+      "slug": "anchor",
+      "name": "Anchor",
+      "file": "anchor.svg"
+    },
+    {
+      "slug": "articulated-lorry",
+      "name": "Articulated lorry",
+      "file": "articulated-lorry.svg"
+    },
+    {
+      "slug": "automobile",
+      "name": "Automobile",
+      "file": "automobile.svg"
+    },
+    {
+      "slug": "baby",
+      "name": "Baby",
+      "file": "baby.svg"
+    },
+    {
+      "slug": "balance-scale",
+      "name": "Balance scale",
+      "file": "balance-scale.svg"
+    },
+    {
+      "slug": "ballot-box-with-ballot",
+      "name": "Ballot box with ballot",
+      "file": "ballot-box-with-ballot.svg"
+    },
+    {
+      "slug": "bank",
+      "name": "Bank",
+      "file": "bank.svg"
+    },
+    {
+      "slug": "bar-chart",
+      "name": "Bar chart",
+      "file": "bar-chart.svg"
+    },
+    {
+      "slug": "baseball",
+      "name": "Baseball",
+      "file": "baseball.svg"
+    },
+    {
+      "slug": "basketball",
+      "name": "Basketball",
+      "file": "basketball.svg"
+    },
+    {
+      "slug": "battery",
+      "name": "Battery",
+      "file": "battery.svg"
+    },
+    {
+      "slug": "beach-with-umbrella",
+      "name": "Beach with umbrella",
+      "file": "beach-with-umbrella.svg"
+    },
+    {
+      "slug": "bell",
+      "name": "Bell",
+      "file": "bell.svg"
+    },
+    {
+      "slug": "bicycle",
+      "name": "Bicycle",
+      "file": "bicycle.svg"
+    },
+    {
+      "slug": "bomb",
+      "name": "Bomb",
+      "file": "bomb.svg"
+    },
+    {
+      "slug": "bone",
+      "name": "Bone",
+      "file": "bone.svg"
+    },
+    {
+      "slug": "books",
+      "name": "Books",
+      "file": "books.svg"
+    },
+    {
+      "slug": "brain",
+      "name": "Brain",
+      "file": "brain.svg"
+    },
+    {
+      "slug": "bread",
+      "name": "Bread",
+      "file": "bread.svg"
+    },
+    {
+      "slug": "briefcase",
+      "name": "Briefcase",
+      "file": "briefcase.svg"
+    },
+    {
+      "slug": "bullet-train",
+      "name": "Bullet train",
+      "file": "bullet-train.svg"
+    },
+    {
+      "slug": "bus",
+      "name": "Bus",
+      "file": "bus.svg"
+    },
+    {
+      "slug": "calendar",
+      "name": "Calendar",
+      "file": "calendar.svg"
+    },
+    {
+      "slug": "camera",
+      "name": "Camera",
+      "file": "camera.svg"
+    },
+    {
+      "slug": "canoe",
+      "name": "Canoe",
+      "file": "canoe.svg"
+    },
+    {
+      "slug": "castle",
+      "name": "Castle",
+      "file": "castle.svg"
+    },
+    {
+      "slug": "cat-face",
+      "name": "Cat face",
+      "file": "cat-face.svg"
+    },
+    {
+      "slug": "chart-decreasing",
+      "name": "Chart decreasing",
+      "file": "chart-decreasing.svg"
+    },
+    {
+      "slug": "chart-increasing",
+      "name": "Chart increasing",
+      "file": "chart-increasing.svg"
+    },
+    {
+      "slug": "check-mark-button",
+      "name": "Check mark button",
+      "file": "check-mark-button.svg"
+    },
+    {
+      "slug": "chicken",
+      "name": "Chicken",
+      "file": "chicken.svg"
+    },
+    {
+      "slug": "church",
+      "name": "Church",
+      "file": "church.svg"
+    },
+    {
+      "slug": "cityscape",
+      "name": "Cityscape",
+      "file": "cityscape.svg"
+    },
+    {
+      "slug": "classical-building",
+      "name": "Classical building",
+      "file": "classical-building.svg"
+    },
+    {
+      "slug": "clipboard",
+      "name": "Clipboard",
+      "file": "clipboard.svg"
+    },
+    {
+      "slug": "cloud-with-lightning-and-rain",
+      "name": "Cloud with lightning and rain",
+      "file": "cloud-with-lightning-and-rain.svg"
+    },
+    {
+      "slug": "coin",
+      "name": "Coin",
+      "file": "coin.svg"
+    },
+    {
+      "slug": "construction",
+      "name": "Construction",
+      "file": "construction.svg"
+    },
+    {
+      "slug": "construction-worker",
+      "name": "Construction worker",
+      "file": "construction-worker.svg"
+    },
+    {
+      "slug": "convenience-store",
+      "name": "Convenience store",
+      "file": "convenience-store.svg"
+    },
+    {
+      "slug": "cow",
+      "name": "Cow",
+      "file": "cow.svg"
+    },
+    {
+      "slug": "credit-card",
+      "name": "Credit card",
+      "file": "credit-card.svg"
+    },
+    {
+      "slug": "cross-mark",
+      "name": "Cross mark",
+      "file": "cross-mark.svg"
+    },
+    {
+      "slug": "crown",
+      "name": "Crown",
+      "file": "crown.svg"
+    },
+    {
+      "slug": "deciduous-tree",
+      "name": "Deciduous tree",
+      "file": "deciduous-tree.svg"
+    },
+    {
+      "slug": "delivery-truck",
+      "name": "Delivery truck",
+      "file": "delivery-truck.svg"
+    },
+    {
+      "slug": "department-store",
+      "name": "Department store",
+      "file": "department-store.svg"
+    },
+    {
+      "slug": "derelict-house",
+      "name": "Derelict house",
+      "file": "derelict-house.svg"
+    },
+    {
+      "slug": "desert",
+      "name": "Desert",
+      "file": "desert.svg"
+    },
+    {
+      "slug": "desktop-computer",
+      "name": "Desktop computer",
+      "file": "desktop-computer.svg"
+    },
+    {
+      "slug": "detective",
+      "name": "Detective",
+      "file": "detective.svg"
+    },
+    {
+      "slug": "dna",
+      "name": "DNA",
+      "file": "dna.svg"
+    },
+    {
+      "slug": "dog-face",
+      "name": "Dog face",
+      "file": "dog-face.svg"
+    },
+    {
+      "slug": "dollar-banknote",
+      "name": "Dollar banknote",
+      "file": "dollar-banknote.svg"
+    },
+    {
+      "slug": "droplet",
+      "name": "Droplet",
+      "file": "droplet.svg"
+    },
+    {
+      "slug": "eagle",
+      "name": "Eagle",
+      "file": "eagle.svg"
+    },
+    {
+      "slug": "electric-plug",
+      "name": "Electric plug",
+      "file": "electric-plug.svg"
+    },
+    {
+      "slug": "envelope",
+      "name": "Envelope",
+      "file": "envelope.svg"
+    },
+    {
+      "slug": "evergreen-tree",
+      "name": "Evergreen tree",
+      "file": "evergreen-tree.svg"
+    },
+    {
+      "slug": "factory",
+      "name": "Factory",
+      "file": "factory.svg"
+    },
+    {
+      "slug": "factory-worker",
+      "name": "Factory worker",
+      "file": "factory-worker.svg"
+    },
+    {
+      "slug": "farmer",
+      "name": "Farmer",
+      "file": "farmer.svg"
+    },
+    {
+      "slug": "ferry",
+      "name": "Ferry",
+      "file": "ferry.svg"
+    },
+    {
+      "slug": "fire",
+      "name": "Fire",
+      "file": "fire.svg"
+    },
+    {
+      "slug": "fire-engine",
+      "name": "Fire engine",
+      "file": "fire-engine.svg"
+    },
+    {
+      "slug": "fire-extinguisher",
+      "name": "Fire extinguisher",
+      "file": "fire-extinguisher.svg"
+    },
+    {
+      "slug": "firefighter",
+      "name": "Firefighter",
+      "file": "firefighter.svg"
+    },
+    {
+      "slug": "french-fries",
+      "name": "French fries",
+      "file": "french-fries.svg"
+    },
+    {
+      "slug": "fuel-pump",
+      "name": "Fuel pump",
+      "file": "fuel-pump.svg"
+    },
+    {
+      "slug": "gear",
+      "name": "Gear",
+      "file": "gear.svg"
+    },
+    {
+      "slug": "gem-stone",
+      "name": "Gem stone",
+      "file": "gem-stone.svg"
+    },
+    {
+      "slug": "globe-showing-americas",
+      "name": "Globe showing Americas",
+      "file": "globe-showing-americas.svg"
+    },
+    {
+      "slug": "hamburger",
+      "name": "Hamburger",
+      "file": "hamburger.svg"
+    },
+    {
+      "slug": "hammer",
+      "name": "Hammer",
+      "file": "hammer.svg"
+    },
+    {
+      "slug": "health-worker",
+      "name": "Health worker",
+      "file": "health-worker.svg"
+    },
+    {
+      "slug": "helicopter",
+      "name": "Helicopter",
+      "file": "helicopter.svg"
+    },
+    {
+      "slug": "high-speed-train",
+      "name": "High-speed train",
+      "file": "high-speed-train.svg"
+    },
+    {
+      "slug": "honeybee",
+      "name": "Honeybee",
+      "file": "honeybee.svg"
+    },
+    {
+      "slug": "horse",
+      "name": "Horse",
+      "file": "horse.svg"
+    },
+    {
+      "slug": "hospital",
+      "name": "Hospital",
+      "file": "hospital.svg"
+    },
+    {
+      "slug": "hot-beverage",
+      "name": "Hot beverage",
+      "file": "hot-beverage.svg"
+    },
+    {
+      "slug": "hot-dog",
+      "name": "Hot dog",
+      "file": "hot-dog.svg"
+    },
+    {
+      "slug": "hotel",
+      "name": "Hotel",
+      "file": "hotel.svg"
+    },
+    {
+      "slug": "hourglass-done",
+      "name": "Hourglass done",
+      "file": "hourglass-done.svg"
+    },
+    {
+      "slug": "house",
+      "name": "House",
+      "file": "house.svg"
+    },
+    {
+      "slug": "house-with-garden",
+      "name": "House with garden",
+      "file": "house-with-garden.svg"
+    },
+    {
+      "slug": "houses",
+      "name": "Houses",
+      "file": "houses.svg"
+    },
+    {
+      "slug": "ice",
+      "name": "Ice",
+      "file": "ice.svg"
+    },
+    {
+      "slug": "judge",
+      "name": "Judge",
+      "file": "judge.svg"
+    },
+    {
+      "slug": "key",
+      "name": "Key",
+      "file": "key.svg"
+    },
+    {
+      "slug": "kick-scooter",
+      "name": "Kick scooter",
+      "file": "kick-scooter.svg"
+    },
+    {
+      "slug": "laptop",
+      "name": "Laptop",
+      "file": "laptop.svg"
+    },
+    {
+      "slug": "light-bulb",
+      "name": "Light bulb",
+      "file": "light-bulb.svg"
+    },
+    {
+      "slug": "light-rail",
+      "name": "Light rail",
+      "file": "light-rail.svg"
+    },
+    {
+      "slug": "locked",
+      "name": "Locked",
+      "file": "locked.svg"
+    },
+    {
+      "slug": "locomotive",
+      "name": "Locomotive",
+      "file": "locomotive.svg"
+    },
+    {
+      "slug": "magnifying-glass-tilted-left",
+      "name": "Magnifying glass tilted left",
+      "file": "magnifying-glass-tilted-left.svg"
+    },
+    {
+      "slug": "megaphone",
+      "name": "Megaphone",
+      "file": "megaphone.svg"
+    },
+    {
+      "slug": "metro",
+      "name": "Metro",
+      "file": "metro.svg"
+    },
+    {
+      "slug": "microscope",
+      "name": "Microscope",
+      "file": "microscope.svg"
+    },
+    {
+      "slug": "mobile-phone",
+      "name": "Mobile phone",
+      "file": "mobile-phone.svg"
+    },
+    {
+      "slug": "money-bag",
+      "name": "Money bag",
+      "file": "money-bag.svg"
+    },
+    {
+      "slug": "mosquito",
+      "name": "Mosquito",
+      "file": "mosquito.svg"
+    },
+    {
+      "slug": "motor-boat",
+      "name": "Motor boat",
+      "file": "motor-boat.svg"
+    },
+    {
+      "slug": "motorcycle",
+      "name": "Motorcycle",
+      "file": "motorcycle.svg"
+    },
+    {
+      "slug": "mountain",
+      "name": "Mountain",
+      "file": "mountain.svg"
+    },
+    {
+      "slug": "national-park",
+      "name": "National park",
+      "file": "national-park.svg"
+    },
+    {
+      "slug": "newspaper",
+      "name": "Newspaper",
+      "file": "newspaper.svg"
+    },
+    {
+      "slug": "no-entry",
+      "name": "No entry",
+      "file": "no-entry.svg"
+    },
+    {
+      "slug": "office-building",
+      "name": "Office building",
+      "file": "office-building.svg"
+    },
+    {
+      "slug": "oil-drum",
+      "name": "Oil drum",
+      "file": "oil-drum.svg"
+    },
+    {
+      "slug": "old-man",
+      "name": "Old man",
+      "file": "old-man.svg"
+    },
+    {
+      "slug": "old-woman",
+      "name": "Old woman",
+      "file": "old-woman.svg"
+    },
+    {
+      "slug": "package",
+      "name": "Package",
+      "file": "package.svg"
+    },
+    {
+      "slug": "page-facing-up",
+      "name": "Page facing up",
+      "file": "page-facing-up.svg"
+    },
+    {
+      "slug": "palm-tree",
+      "name": "Palm tree",
+      "file": "palm-tree.svg"
+    },
+    {
+      "slug": "person",
+      "name": "Person",
+      "file": "person.svg"
+    },
+    {
+      "slug": "pig",
+      "name": "Pig",
+      "file": "pig.svg"
+    },
+    {
+      "slug": "pill",
+      "name": "Pill",
+      "file": "pill.svg"
+    },
+    {
+      "slug": "pizza",
+      "name": "Pizza",
+      "file": "pizza.svg"
+    },
+    {
+      "slug": "police-car",
+      "name": "Police car",
+      "file": "police-car.svg"
+    },
+    {
+      "slug": "police-car-light",
+      "name": "Police car light",
+      "file": "police-car-light.svg"
+    },
+    {
+      "slug": "police-officer",
+      "name": "Police officer",
+      "file": "police-officer.svg"
+    },
+    {
+      "slug": "post-office",
+      "name": "Post office",
+      "file": "post-office.svg"
+    },
+    {
+      "slug": "prohibited",
+      "name": "Prohibited",
+      "file": "prohibited.svg"
+    },
+    {
+      "slug": "pushpin",
+      "name": "Pushpin",
+      "file": "pushpin.svg"
+    },
+    {
+      "slug": "racing-car",
+      "name": "Racing car",
+      "file": "racing-car.svg"
+    },
+    {
+      "slug": "radio",
+      "name": "Radio",
+      "file": "radio.svg"
+    },
+    {
+      "slug": "railway-car",
+      "name": "Railway car",
+      "file": "railway-car.svg"
+    },
+    {
+      "slug": "receipt",
+      "name": "Receipt",
+      "file": "receipt.svg"
+    },
+    {
+      "slug": "red-apple",
+      "name": "Red apple",
+      "file": "red-apple.svg"
+    },
+    {
+      "slug": "red-question-mark",
+      "name": "Red question mark",
+      "file": "red-question-mark.svg"
+    },
+    {
+      "slug": "rocket",
+      "name": "Rocket",
+      "file": "rocket.svg"
+    },
+    {
+      "slug": "sailboat",
+      "name": "Sailboat",
+      "file": "sailboat.svg"
+    },
+    {
+      "slug": "satellite",
+      "name": "Satellite",
+      "file": "satellite.svg"
+    },
+    {
+      "slug": "satellite-antenna",
+      "name": "Satellite antenna",
+      "file": "satellite-antenna.svg"
+    },
+    {
+      "slug": "school",
+      "name": "School",
+      "file": "school.svg"
+    },
+    {
+      "slug": "scroll",
+      "name": "Scroll",
+      "file": "scroll.svg"
+    },
+    {
+      "slug": "seedling",
+      "name": "Seedling",
+      "file": "seedling.svg"
+    },
+    {
+      "slug": "shark",
+      "name": "Shark",
+      "file": "shark.svg"
+    },
+    {
+      "slug": "shield",
+      "name": "Shield",
+      "file": "shield.svg"
+    },
+    {
+      "slug": "ship",
+      "name": "Ship",
+      "file": "ship.svg"
+    },
+    {
+      "slug": "shopping-cart",
+      "name": "Shopping cart",
+      "file": "shopping-cart.svg"
+    },
+    {
+      "slug": "skull",
+      "name": "Skull",
+      "file": "skull.svg"
+    },
+    {
+      "slug": "small-airplane",
+      "name": "Small airplane",
+      "file": "small-airplane.svg"
+    },
+    {
+      "slug": "snowflake",
+      "name": "Snowflake",
+      "file": "snowflake.svg"
+    },
+    {
+      "slug": "stadium",
+      "name": "Stadium",
+      "file": "stadium.svg"
+    },
+    {
+      "slug": "station",
+      "name": "Station",
+      "file": "station.svg"
+    },
+    {
+      "slug": "statue-of-liberty",
+      "name": "Statue of Liberty",
+      "file": "statue-of-liberty.svg"
+    },
+    {
+      "slug": "stethoscope",
+      "name": "Stethoscope",
+      "file": "stethoscope.svg"
+    },
+    {
+      "slug": "stop-sign",
+      "name": "Stop sign",
+      "file": "stop-sign.svg"
+    },
+    {
+      "slug": "stopwatch",
+      "name": "Stopwatch",
+      "file": "stopwatch.svg"
+    },
+    {
+      "slug": "student",
+      "name": "Student",
+      "file": "student.svg"
+    },
+    {
+      "slug": "sun",
+      "name": "Sun",
+      "file": "sun.svg"
+    },
+    {
+      "slug": "syringe",
+      "name": "Syringe",
+      "file": "syringe.svg"
+    },
+    {
+      "slug": "taxi",
+      "name": "Taxi",
+      "file": "taxi.svg"
+    },
+    {
+      "slug": "teacher",
+      "name": "Teacher",
+      "file": "teacher.svg"
+    },
+    {
+      "slug": "television",
+      "name": "Television",
+      "file": "television.svg"
+    },
+    {
+      "slug": "tent",
+      "name": "Tent",
+      "file": "tent.svg"
+    },
+    {
+      "slug": "test-tube",
+      "name": "Test tube",
+      "file": "test-tube.svg"
+    },
+    {
+      "slug": "toolbox",
+      "name": "Toolbox",
+      "file": "toolbox.svg"
+    },
+    {
+      "slug": "tooth",
+      "name": "Tooth",
+      "file": "tooth.svg"
+    },
+    {
+      "slug": "tornado",
+      "name": "Tornado",
+      "file": "tornado.svg"
+    },
+    {
+      "slug": "tractor",
+      "name": "Tractor",
+      "file": "tractor.svg"
+    },
+    {
+      "slug": "tram",
+      "name": "Tram",
+      "file": "tram.svg"
+    },
+    {
+      "slug": "trophy",
+      "name": "Trophy",
+      "file": "trophy.svg"
+    },
+    {
+      "slug": "vertical-traffic-light",
+      "name": "Vertical traffic light",
+      "file": "vertical-traffic-light.svg"
+    },
+    {
+      "slug": "volcano",
+      "name": "Volcano",
+      "file": "volcano.svg"
+    },
+    {
+      "slug": "warning",
+      "name": "Warning",
+      "file": "warning.svg"
+    },
+    {
+      "slug": "water-wave",
+      "name": "Water wave",
+      "file": "water-wave.svg"
+    },
+    {
+      "slug": "world-map",
+      "name": "World map",
+      "file": "world-map.svg"
+    },
+    {
+      "slug": "wrench",
+      "name": "Wrench",
+      "file": "wrench.svg"
+    }
+  ]
+}

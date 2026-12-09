@@ -1,0 +1,33 @@
+{
+  "required": [
+    "Bus", "Automobile", "House", "School", "Airplane", "Police car", "Fire engine",
+    "Money bag", "Hospital", "Locomotive", "Ambulance", "Office building"
+  ],
+  "extra": [
+    "Taxi", "Delivery truck", "Articulated lorry", "Tractor", "Racing car", "Motorcycle", "Bicycle",
+    "Kick scooter", "Railway car", "High-speed train", "Bullet train", "Light rail", "Tram", "Metro",
+    "Station", "Small airplane", "Helicopter", "Rocket", "Ship", "Ferry", "Motor boat", "Sailboat",
+    "Canoe", "Anchor", "Fuel pump", "Vertical traffic light", "Construction", "Stop sign",
+    "Police car light", "House with garden", "Bank", "Hotel", "Factory", "Department store",
+    "Convenience store", "Classical building", "Stadium", "Church", "Post office", "Castle",
+    "Statue of Liberty", "Houses", "Derelict house", "Tent", "Cityscape", "Desert", "Mountain",
+    "Volcano", "National park", "Beach with umbrella", "Water wave", "Tornado",
+    "Cloud with lightning and rain", "Fire", "Snowflake", "Sun", "Droplet", "Globe showing Americas",
+    "World map", "Dollar banknote", "Coin", "Credit card", "Chart increasing", "Chart decreasing",
+    "Bar chart", "Receipt", "Scroll", "Page facing up", "Newspaper", "Books", "Envelope", "Package",
+    "Shopping cart", "Hamburger", "French fries", "Pizza", "Hot dog", "Hot beverage", "Bread",
+    "Red apple", "Pill", "Syringe", "Stethoscope", "Microscope", "Test tube", "DNA", "Brain",
+    "Anatomical heart", "Skull", "Tooth", "Bone", "Hammer", "Wrench", "Gear", "Toolbox",
+    "Light bulb", "Battery", "Electric plug", "Laptop", "Mobile phone", "Desktop computer",
+    "Television", "Radio", "Camera", "Satellite antenna", "Satellite", "Locked", "Key", "Shield",
+    "Police officer", "Firefighter", "Health worker", "Judge", "Student", "Teacher",
+    "Factory worker", "Farmer", "Construction worker", "Detective", "Person", "Baby", "Old man",
+    "Old woman", "Balance scale", "Ballot box with ballot", "Bell", "Stopwatch", "Alarm clock",
+    "Hourglass done", "Calendar", "Warning", "No entry", "Prohibited", "Check mark button",
+    "Cross mark", "Red question mark", "Fire extinguisher", "Bomb", "Trophy", "1st place medal",
+    "Crown", "Gem stone", "Basketball", "American football", "Baseball", "Seedling",
+    "Deciduous tree", "Evergreen tree", "Palm tree", "Cow", "Pig", "Chicken", "Dog face",
+    "Cat face", "Horse", "Eagle", "Shark", "Mosquito", "Honeybee", "Ice", "Oil drum",
+    "Briefcase", "Clipboard", "Pushpin", "Magnifying glass tilted left", "Megaphone"
+  ]
+}

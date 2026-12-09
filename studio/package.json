@@ -30,11 +30,18 @@
     "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "us-atlas": "^3.0.1",
     "vitest": "^5.1.2"
   }
 }
