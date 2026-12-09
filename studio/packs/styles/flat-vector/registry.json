@@ -1,3 +1,122 @@
 {
-  "components": []
+  "components": [
+    {
+      "name": "ChapterCard",
+      "description": "Chapter title. \"full\" fills the screen between chapters; \"banner\" is a small tag in the top-left corner.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "full",
+              "banner"
+            ],
+            "default": "full"
+          }
+        },
+        "required": [
+          "number",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "number": 2,
+        "title": "The Rules",
+        "variant": "full"
+      }
+    },
+    {
+      "name": "StatNumber",
+      "description": "One big number that counts up, with a short caption. Use for a single striking statistic.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "prefix": {
+            "type": "string",
+            "maxLength": 4,
+            "default": ""
+          },
+          "suffix": {
+            "type": "string",
+            "maxLength": 12,
+            "default": ""
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 0
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          }
+        },
+        "required": [
+          "value",
+          "caption"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "value": 480000,
+        "suffix": " buses",
+        "caption": "School buses on US roads every school day"
+      }
+    },
+    {
+      "name": "TitleCard",
+      "description": "Big centered title with an optional subtitle. Use for the opening line and for big statements.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "subtitle": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "title": "Every Rule Explained",
+        "subtitle": "Why the rules exist in the first place"
+      }
+    }
+  ]
 }
