@@ -13,6 +13,7 @@ import Timeline from './components/Timeline';
 import TitleCard from './components/TitleCard';
 import USMap from './components/USMap';
 import VehicleSet from './components/VehicleSet';
+import { thumbnail } from './thumbnail';
 import { tokens } from './tokens';
 
 const components: StyleComponent[] = [
@@ -36,6 +37,7 @@ export const flatVector: StylePack = {
   name: 'flat-vector',
   tokens,
   components: Object.fromEntries(components.map((c) => [c.meta.name, c])),
+  thumbnail,
 };
 
 export default flatVector;

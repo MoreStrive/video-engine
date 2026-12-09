@@ -14,6 +14,7 @@ const pack: StylePack = {
       Component: () => null,
     },
   },
+  thumbnail: { schema: z.object({}), Component: () => null },
 };
 
 const spec = (layers: unknown[], style = 'fake') =>

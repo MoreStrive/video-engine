@@ -23,10 +23,17 @@ export type StyleComponent = {
 
 export type PackTokens = { colors: { background: string }; motion: { transitionFrames: number } };
 
+export type StyleThumbnail = {
+  schema: z.ZodTypeAny;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Component: React.FC<any>;
+};
+
 export type StylePack = {
   name: string;
   tokens: PackTokens;
   components: Record<string, StyleComponent>;
+  thumbnail: StyleThumbnail;
 };
 
 export function defineComponent<S extends z.ZodTypeAny>(c: {

@@ -1,10 +1,13 @@
 import React from 'react';
-import { Composition } from 'remotion';
+import { Composition, Still } from 'remotion';
 import { ComponentPreview, previewMetadata, type PreviewProps } from '../core/compositions/ComponentPreview';
+import { ContactSheet, contactSheetMetadata } from '../core/compositions/ContactSheet';
 import { Episode, episodeMetadata } from '../core/compositions/Episode';
+import { Thumbnail } from '../core/compositions/Thumbnail';
 import { Short, shortMetadata } from '../core/compositions/Short';
 import { EpisodeSpecSchema, WordsSchema } from '../core/schema/episode';
 import fixtureSpec from '../fixtures/sample-1min/episode.json';
+import fixtureThumb from '../fixtures/sample-1min/thumbnail.json';
 import fixtureWords from '../fixtures/sample-1min/voice/words.json';
 import { loadPackFonts } from '../packs/styles/flat-vector/fonts';
 
@@ -51,6 +54,23 @@ export const Root: React.FC = () => (
       durationInFrames={900}
       defaultProps={{ spec, words, range: [6, 37] as [number, number], hook: 'Why are school buses yellow?' }}
       calculateMetadata={shortMetadata}
+    />
+    <Still
+      id="Thumbnail"
+      component={Thumbnail}
+      width={1280}
+      height={720}
+      defaultProps={{ style: 'flat-vector', props: fixtureThumb as Record<string, unknown> }}
+    />
+    <Composition
+      id="ContactSheet"
+      component={ContactSheet}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={1800}
+      defaultProps={{ spec, words }}
+      calculateMetadata={contactSheetMetadata}
     />
   </>
 );
