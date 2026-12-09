@@ -40,16 +40,19 @@ const Column: React.FC<{ data: Side; box: { x: number; y: number; w: number; h: 
         gap: 1.6 * u,
         background: tokens.colors.white,
         borderRadius: 2 * u,
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        padding: u,
       }}
     >
-      {data.object ? <FluentObject slug={data.object} size={Math.min(14 * u, box.h * 0.35)} /> : null}
+      {data.object ? <FluentObject slug={data.object} size={Math.min(14 * u, box.h * 0.3)} /> : null}
       <FitText text={data.title} maxWidth={box.w * 0.85} maxSize={5 * u} weight={900} />
       {data.points.map((pt, i) => (
         <div
           key={i}
           style={{
             fontFamily: tokens.font.family,
-            fontSize: 2.8 * u,
+            fontSize: Math.min(2.8 * u, box.h / 14),
             color: tokens.colors.ink,
             maxWidth: box.w * 0.85,
             textAlign: 'center',

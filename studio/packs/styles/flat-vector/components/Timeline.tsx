@@ -11,7 +11,8 @@ const schema = z.object({
 });
 type Props = z.infer<typeof schema>;
 
-const Event: React.FC<{ x: number; y: number; year: string; label: string; index: number; vertical: boolean }> = ({
+const Event: React.FC<{ x: number; y: number; year: string; label: string; index: number; vertical: boolean; n: number }> = ({
+  n,
   x,
   y,
   year,
@@ -19,19 +20,21 @@ const Event: React.FC<{ x: number; y: number; year: string; label: string; index
   index,
   vertical,
 }) => {
-  const { u } = useLayout();
+  const { u, safe, height } = useLayout();
   const { fps } = useVideoConfig();
   const t = useEnter(Math.round(0.5 * fps + index * 0.5 * fps));
   const above = !vertical && index % 2 === 0;
+  const boxW = vertical ? Math.max(1, safe.x + safe.w - (x + 3 * u)) : Math.min(22 * u, (safe.w / n) * 0.95);
+  const boxLeft = vertical ? x + 3 * u : Math.min(Math.max(x - boxW / 2, safe.x), safe.x + safe.w - boxW);
   const textStyle: React.CSSProperties = {
     position: 'absolute',
     fontFamily: tokens.font.family,
     color: tokens.colors.ink,
     opacity: t,
-    width: vertical ? undefined : 22 * u,
+    width: boxW,
     textAlign: vertical ? 'left' : 'center',
-    left: vertical ? x + 3 * u : x - 11 * u,
-    top: vertical ? y - 3.2 * u : above ? y - 14 * u : y + 3 * u,
+    left: boxLeft,
+    ...(above ? { bottom: height - (y - 3 * u) } : { top: vertical ? y - 3.2 * u : y + 3 * u }),
   };
   return (
     <>
@@ -83,6 +86,7 @@ const Timeline: React.FC<Props> = ({ events }) => {
           <Event
             key={i}
             index={i}
+            n={n}
             vertical={vertical}
             year={e.year}
             label={e.label}
