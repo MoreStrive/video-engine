@@ -1,11 +1,17 @@
 import type { StyleComponent, StylePack } from '../../../core/pack';
 import BackdropSet from './components/BackdropSet';
 import CalloutArrow from './components/CalloutArrow';
+import Captions from './components/Captions';
 import ChapterCard from './components/ChapterCard';
+import Comparison from './components/Comparison';
 import LabeledObjectScene from './components/LabeledObjectScene';
 import PeopleSilhouettes from './components/PeopleSilhouettes';
+import Quote from './components/Quote';
+import RankList from './components/RankList';
 import StatNumber from './components/StatNumber';
+import Timeline from './components/Timeline';
 import TitleCard from './components/TitleCard';
+import USMap from './components/USMap';
 import VehicleSet from './components/VehicleSet';
 import { tokens } from './tokens';
 
@@ -18,6 +24,12 @@ const components: StyleComponent[] = [
   VehicleSet,
   PeopleSilhouettes,
   CalloutArrow,
+  USMap,
+  Timeline,
+  Comparison,
+  Quote,
+  RankList,
+  Captions,
 ];
 
 export const flatVector: StylePack = {

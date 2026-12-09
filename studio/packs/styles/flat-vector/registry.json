@@ -99,6 +99,36 @@
       }
     },
     {
+      "name": "Captions",
+      "description": "Burned-in subtitles timed to the narration words. Episodes add it automatically when captions are on; only use it as a layer for special cases.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "karaoke"
+            ],
+            "default": "bar"
+          },
+          "sampleText": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "style": "karaoke",
+        "sampleText": "Every school bus in America has the same color for a reason"
+      }
+    },
+    {
       "name": "ChapterCard",
       "description": "Chapter title. \"full\" fills the screen between chapters; \"banner\" is a small tag in the top-left corner.",
       "aspects": [
@@ -137,6 +167,456 @@
         "number": 2,
         "title": "The Rules",
         "variant": "full"
+      }
+    },
+    {
+      "name": "Comparison",
+      "description": "Two sides compared, each with a title, an optional object and up to four short points. Use for \"X vs Y\" and before/after.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "object": {
+                "type": "string",
+                "enum": [
+                  "1st-place-medal",
+                  "airplane",
+                  "alarm-clock",
+                  "ambulance",
+                  "american-football",
+                  "anatomical-heart",
+                  "anchor",
+                  "articulated-lorry",
+                  "automobile",
+                  "baby",
+                  "balance-scale",
+                  "ballot-box-with-ballot",
+                  "bank",
+                  "bar-chart",
+                  "baseball",
+                  "basketball",
+                  "battery",
+                  "beach-with-umbrella",
+                  "bell",
+                  "bicycle",
+                  "bomb",
+                  "bone",
+                  "books",
+                  "brain",
+                  "bread",
+                  "briefcase",
+                  "bullet-train",
+                  "bus",
+                  "calendar",
+                  "camera",
+                  "canoe",
+                  "castle",
+                  "cat-face",
+                  "chart-decreasing",
+                  "chart-increasing",
+                  "check-mark-button",
+                  "chicken",
+                  "church",
+                  "cityscape",
+                  "classical-building",
+                  "clipboard",
+                  "cloud-with-lightning-and-rain",
+                  "coin",
+                  "construction",
+                  "construction-worker",
+                  "convenience-store",
+                  "cow",
+                  "credit-card",
+                  "cross-mark",
+                  "crown",
+                  "deciduous-tree",
+                  "delivery-truck",
+                  "department-store",
+                  "derelict-house",
+                  "desert",
+                  "desktop-computer",
+                  "detective",
+                  "dna",
+                  "dog-face",
+                  "dollar-banknote",
+                  "droplet",
+                  "eagle",
+                  "electric-plug",
+                  "envelope",
+                  "evergreen-tree",
+                  "factory",
+                  "factory-worker",
+                  "farmer",
+                  "ferry",
+                  "fire",
+                  "fire-engine",
+                  "fire-extinguisher",
+                  "firefighter",
+                  "french-fries",
+                  "fuel-pump",
+                  "gear",
+                  "gem-stone",
+                  "globe-showing-americas",
+                  "hamburger",
+                  "hammer",
+                  "health-worker",
+                  "helicopter",
+                  "high-speed-train",
+                  "honeybee",
+                  "horse",
+                  "hospital",
+                  "hot-beverage",
+                  "hot-dog",
+                  "hotel",
+                  "hourglass-done",
+                  "house",
+                  "house-with-garden",
+                  "houses",
+                  "ice",
+                  "judge",
+                  "key",
+                  "kick-scooter",
+                  "laptop",
+                  "light-bulb",
+                  "light-rail",
+                  "locked",
+                  "locomotive",
+                  "magnifying-glass-tilted-left",
+                  "megaphone",
+                  "metro",
+                  "microscope",
+                  "mobile-phone",
+                  "money-bag",
+                  "mosquito",
+                  "motor-boat",
+                  "motorcycle",
+                  "mountain",
+                  "national-park",
+                  "newspaper",
+                  "no-entry",
+                  "office-building",
+                  "oil-drum",
+                  "old-man",
+                  "old-woman",
+                  "package",
+                  "page-facing-up",
+                  "palm-tree",
+                  "person",
+                  "pig",
+                  "pill",
+                  "pizza",
+                  "police-car",
+                  "police-car-light",
+                  "police-officer",
+                  "post-office",
+                  "prohibited",
+                  "pushpin",
+                  "racing-car",
+                  "radio",
+                  "railway-car",
+                  "receipt",
+                  "red-apple",
+                  "red-question-mark",
+                  "rocket",
+                  "sailboat",
+                  "satellite",
+                  "satellite-antenna",
+                  "school",
+                  "scroll",
+                  "seedling",
+                  "shark",
+                  "shield",
+                  "ship",
+                  "shopping-cart",
+                  "skull",
+                  "small-airplane",
+                  "snowflake",
+                  "stadium",
+                  "station",
+                  "statue-of-liberty",
+                  "stethoscope",
+                  "stop-sign",
+                  "stopwatch",
+                  "student",
+                  "sun",
+                  "syringe",
+                  "taxi",
+                  "teacher",
+                  "television",
+                  "tent",
+                  "test-tube",
+                  "toolbox",
+                  "tooth",
+                  "tornado",
+                  "tractor",
+                  "tram",
+                  "trophy",
+                  "vertical-traffic-light",
+                  "volcano",
+                  "warning",
+                  "water-wave",
+                  "world-map",
+                  "wrench"
+                ]
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "maxItems": 4,
+                "default": []
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "right": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "object": {
+                "type": "string",
+                "enum": [
+                  "1st-place-medal",
+                  "airplane",
+                  "alarm-clock",
+                  "ambulance",
+                  "american-football",
+                  "anatomical-heart",
+                  "anchor",
+                  "articulated-lorry",
+                  "automobile",
+                  "baby",
+                  "balance-scale",
+                  "ballot-box-with-ballot",
+                  "bank",
+                  "bar-chart",
+                  "baseball",
+                  "basketball",
+                  "battery",
+                  "beach-with-umbrella",
+                  "bell",
+                  "bicycle",
+                  "bomb",
+                  "bone",
+                  "books",
+                  "brain",
+                  "bread",
+                  "briefcase",
+                  "bullet-train",
+                  "bus",
+                  "calendar",
+                  "camera",
+                  "canoe",
+                  "castle",
+                  "cat-face",
+                  "chart-decreasing",
+                  "chart-increasing",
+                  "check-mark-button",
+                  "chicken",
+                  "church",
+                  "cityscape",
+                  "classical-building",
+                  "clipboard",
+                  "cloud-with-lightning-and-rain",
+                  "coin",
+                  "construction",
+                  "construction-worker",
+                  "convenience-store",
+                  "cow",
+                  "credit-card",
+                  "cross-mark",
+                  "crown",
+                  "deciduous-tree",
+                  "delivery-truck",
+                  "department-store",
+                  "derelict-house",
+                  "desert",
+                  "desktop-computer",
+                  "detective",
+                  "dna",
+                  "dog-face",
+                  "dollar-banknote",
+                  "droplet",
+                  "eagle",
+                  "electric-plug",
+                  "envelope",
+                  "evergreen-tree",
+                  "factory",
+                  "factory-worker",
+                  "farmer",
+                  "ferry",
+                  "fire",
+                  "fire-engine",
+                  "fire-extinguisher",
+                  "firefighter",
+                  "french-fries",
+                  "fuel-pump",
+                  "gear",
+                  "gem-stone",
+                  "globe-showing-americas",
+                  "hamburger",
+                  "hammer",
+                  "health-worker",
+                  "helicopter",
+                  "high-speed-train",
+                  "honeybee",
+                  "horse",
+                  "hospital",
+                  "hot-beverage",
+                  "hot-dog",
+                  "hotel",
+                  "hourglass-done",
+                  "house",
+                  "house-with-garden",
+                  "houses",
+                  "ice",
+                  "judge",
+                  "key",
+                  "kick-scooter",
+                  "laptop",
+                  "light-bulb",
+                  "light-rail",
+                  "locked",
+                  "locomotive",
+                  "magnifying-glass-tilted-left",
+                  "megaphone",
+                  "metro",
+                  "microscope",
+                  "mobile-phone",
+                  "money-bag",
+                  "mosquito",
+                  "motor-boat",
+                  "motorcycle",
+                  "mountain",
+                  "national-park",
+                  "newspaper",
+                  "no-entry",
+                  "office-building",
+                  "oil-drum",
+                  "old-man",
+                  "old-woman",
+                  "package",
+                  "page-facing-up",
+                  "palm-tree",
+                  "person",
+                  "pig",
+                  "pill",
+                  "pizza",
+                  "police-car",
+                  "police-car-light",
+                  "police-officer",
+                  "post-office",
+                  "prohibited",
+                  "pushpin",
+                  "racing-car",
+                  "radio",
+                  "railway-car",
+                  "receipt",
+                  "red-apple",
+                  "red-question-mark",
+                  "rocket",
+                  "sailboat",
+                  "satellite",
+                  "satellite-antenna",
+                  "school",
+                  "scroll",
+                  "seedling",
+                  "shark",
+                  "shield",
+                  "ship",
+                  "shopping-cart",
+                  "skull",
+                  "small-airplane",
+                  "snowflake",
+                  "stadium",
+                  "station",
+                  "statue-of-liberty",
+                  "stethoscope",
+                  "stop-sign",
+                  "stopwatch",
+                  "student",
+                  "sun",
+                  "syringe",
+                  "taxi",
+                  "teacher",
+                  "television",
+                  "tent",
+                  "test-tube",
+                  "toolbox",
+                  "tooth",
+                  "tornado",
+                  "tractor",
+                  "tram",
+                  "trophy",
+                  "vertical-traffic-light",
+                  "volcano",
+                  "warning",
+                  "water-wave",
+                  "world-map",
+                  "wrench"
+                ]
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "maxItems": 4,
+                "default": []
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "left",
+          "right"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "left": {
+          "title": "School bus",
+          "object": "bus",
+          "points": [
+            "Built like a tank",
+            "Strict inspections"
+          ]
+        },
+        "right": {
+          "title": "Family car",
+          "object": "automobile",
+          "points": [
+            "Seatbelts",
+            "Crumple zones"
+          ]
+        }
       }
     },
     {
@@ -418,6 +898,108 @@
       }
     },
     {
+      "name": "Quote",
+      "description": "A short quotation revealed word by word, with its source. Use for direct quotes from laws, officials or documents.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 220
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "text",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "text": "The safest way to get to school is on a school bus.",
+        "source": "NHTSA"
+      }
+    },
+    {
+      "name": "RankList",
+      "description": "A ranked list of 2 to 10 items with optional values, revealed one row at a time. Use for top-N lists and rankings.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 16
+                }
+              },
+              "required": [
+                "rank",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "title": "Most common violations",
+        "items": [
+          {
+            "rank": 1,
+            "label": "Passing a stopped bus",
+            "value": "41%"
+          },
+          {
+            "rank": 2,
+            "label": "Speeding in school zones",
+            "value": "27%"
+          },
+          {
+            "rank": 3,
+            "label": "Ignoring crossing guards",
+            "value": "12%"
+          }
+        ]
+      }
+    },
+    {
       "name": "StatNumber",
       "description": "One big number that counts up, with a short caption. Use for a single striking statistic.",
       "aspects": [
@@ -465,6 +1047,68 @@
       }
     },
     {
+      "name": "Timeline",
+      "description": "Two to eight dated events revealed along a line (horizontal in 16:9, vertical in 9:16). Use for history and sequences of laws or events.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "year",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "events": [
+          {
+            "year": "1939",
+            "label": "National Chrome Yellow"
+          },
+          {
+            "year": "1974",
+            "label": "Federal safety standards"
+          },
+          {
+            "year": "1977",
+            "label": "Crash tests required"
+          },
+          {
+            "year": "2024",
+            "label": "Electric fleets"
+          }
+        ]
+      }
+    },
+    {
       "name": "TitleCard",
       "description": "Big centered title with an optional subtitle. Use for the opening line and for big statements.",
       "aspects": [
@@ -492,6 +1136,183 @@
       "exampleProps": {
         "title": "Every Rule Explained",
         "subtitle": "Why the rules exist in the first place"
+      }
+    },
+    {
+      "name": "USMap",
+      "description": "Map of the 50 US states plus DC. Highlight states by postal code (e.g. \"TX\") and add short labels. Use for anything about states or regions.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "highlight": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "AK",
+                "AL",
+                "AR",
+                "AZ",
+                "CA",
+                "CO",
+                "CT",
+                "DC",
+                "DE",
+                "FL",
+                "GA",
+                "HI",
+                "IA",
+                "ID",
+                "IL",
+                "IN",
+                "KS",
+                "KY",
+                "LA",
+                "MA",
+                "MD",
+                "ME",
+                "MI",
+                "MN",
+                "MO",
+                "MS",
+                "MT",
+                "NC",
+                "ND",
+                "NE",
+                "NH",
+                "NJ",
+                "NM",
+                "NV",
+                "NY",
+                "OH",
+                "OK",
+                "OR",
+                "PA",
+                "RI",
+                "SC",
+                "SD",
+                "TN",
+                "TX",
+                "UT",
+                "VA",
+                "VT",
+                "WA",
+                "WI",
+                "WV",
+                "WY"
+              ]
+            },
+            "maxItems": 51,
+            "default": []
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "AK",
+                    "AL",
+                    "AR",
+                    "AZ",
+                    "CA",
+                    "CO",
+                    "CT",
+                    "DC",
+                    "DE",
+                    "FL",
+                    "GA",
+                    "HI",
+                    "IA",
+                    "ID",
+                    "IL",
+                    "IN",
+                    "KS",
+                    "KY",
+                    "LA",
+                    "MA",
+                    "MD",
+                    "ME",
+                    "MI",
+                    "MN",
+                    "MO",
+                    "MS",
+                    "MT",
+                    "NC",
+                    "ND",
+                    "NE",
+                    "NH",
+                    "NJ",
+                    "NM",
+                    "NV",
+                    "NY",
+                    "OH",
+                    "OK",
+                    "OR",
+                    "PA",
+                    "RI",
+                    "SC",
+                    "SD",
+                    "TN",
+                    "TX",
+                    "UT",
+                    "VA",
+                    "VT",
+                    "WA",
+                    "WI",
+                    "WV",
+                    "WY"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                }
+              },
+              "required": [
+                "state",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 8,
+            "default": []
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fill",
+              "pulse"
+            ],
+            "default": "fill"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "highlight": [
+          "NY",
+          "CA",
+          "TX"
+        ],
+        "labels": [
+          {
+            "state": "TX",
+            "text": "Strictest fines"
+          }
+        ],
+        "mode": "fill"
       }
     },
     {
