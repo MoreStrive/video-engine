@@ -9,7 +9,7 @@ import { parseRenderArgs, type RenderArgs } from './lib/args';
 import { bundleStudio } from './lib/bundle';
 import { probe } from './lib/ffprobe';
 import { pinLocalhostToIpv4 } from './lib/localhost';
-import { preparePublicDir } from './lib/public-dir';
+import { assertSafeMediaPath, preparePublicDir } from './lib/public-dir';
 
 
 export type RenderResult = { output: string; bundleSeconds: number; renderSeconds: number };
@@ -30,17 +30,20 @@ export async function runRender(args: RenderArgs, log: (msg: string) => void = c
     throw new Error(`--short ends at ${args.short[1]}s but the episode lasts ${spec.duration}s`);
   }
 
+  const media = [spec.audio.narration, ...(spec.audio.music ? [spec.audio.music] : [])];
+  media.forEach(assertSafeMediaPath);
+
   const narration = probe(path.join(episodeDir, spec.audio.narration));
   if (Math.abs(narration.duration - spec.duration) > TOLERANCE) {
     throw new Error(`narration lasts ${narration.duration}s but episode.json says ${spec.duration}s`);
   }
 
-  const media = [spec.audio.narration, ...(spec.audio.music ? [spec.audio.music] : [])];
   const publicDir = preparePublicDir({ style: spec.style, episodeDir, episodeFiles: media });
+  let serveUrl: string | undefined;
   try {
     let t = performance.now();
     log('bundling...');
-    const serveUrl = await bundleStudio(publicDir);
+    serveUrl = await bundleStudio(publicDir);
     const bundleSeconds = seconds(t);
     t = performance.now();
 
@@ -101,6 +104,7 @@ export async function runRender(args: RenderArgs, log: (msg: string) => void = c
     return { output, bundleSeconds, renderSeconds };
   } finally {
     fs.rmSync(publicDir, { recursive: true, force: true });
+    if (serveUrl) fs.rmSync(serveUrl, { recursive: true, force: true });
   }
 }
 

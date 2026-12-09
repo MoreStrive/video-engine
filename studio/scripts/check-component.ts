@@ -32,8 +32,9 @@ export async function checkComponents(names: string[], opts: { update: boolean; 
   if (errors.length) return errors;
 
   const publicDir = preparePublicDir({ style });
+  let serveUrl: string | undefined;
   try {
-    const serveUrl = await bundleStudio(publicDir);
+    serveUrl = await bundleStudio(publicDir);
     for (const name of names) {
       const c = pack.components[name];
       for (const aspect of c.meta.aspects) {
@@ -70,6 +71,7 @@ export async function checkComponents(names: string[], opts: { update: boolean; 
     }
   } finally {
     fs.rmSync(publicDir, { recursive: true, force: true });
+    if (serveUrl) fs.rmSync(serveUrl, { recursive: true, force: true });
   }
   return errors;
 }

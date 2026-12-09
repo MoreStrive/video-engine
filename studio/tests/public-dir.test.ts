@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { preparePublicDir } from '../scripts/lib/public-dir';
+import { assertSafeMediaPath, preparePublicDir } from '../scripts/lib/public-dir';
 
 const made: string[] = [];
 afterEach(() => made.splice(0).forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
@@ -30,4 +30,16 @@ describe('preparePublicDir', () => {
       preparePublicDir({ style: 'flat-vector', episodeDir: os.tmpdir(), episodeFiles: ['nope/missing.wav'] }),
     ).toThrow(/Missing episode media/);
   });
+});
+
+describe('assertSafeMediaPath', () => {
+  it.each(['narration.wav', 'audio/music.mp3'])('accepts %s', (p) => {
+    expect(() => assertSafeMediaPath(p)).not.toThrow();
+  });
+  it.each(['../x.wav', 'a/../../x.wav', 'C:\\x.wav', 'C:x.wav', '/etc/x', 'a&b.wav', 'a"b.wav', 'a%b.wav', ''])(
+    'rejects %j',
+    (p) => {
+      expect(() => assertSafeMediaPath(p)).toThrow(/relative/);
+    },
+  );
 });
