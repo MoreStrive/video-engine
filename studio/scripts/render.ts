@@ -1,4 +1,3 @@
-import dns from 'node:dns';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,15 +8,9 @@ import { validateEpisode } from '../core/validate';
 import { parseRenderArgs, type RenderArgs } from './lib/args';
 import { bundleStudio } from './lib/bundle';
 import { probe } from './lib/ffprobe';
+import { pinLocalhostToIpv4 } from './lib/localhost';
 import { preparePublicDir } from './lib/public-dir';
 
-// Remotion's render server binds 127.0.0.1, but Node downloads audio from "http://localhost:<port>".
-// On machines where localhost resolves only to ::1 that download is refused, so pin localhost to IPv4.
-const originalLookup = dns.lookup;
-(dns as { lookup: unknown }).lookup = (hostname: string, options: unknown, callback?: unknown) => {
-  const host = hostname === 'localhost' ? '127.0.0.1' : hostname;
-  return (originalLookup as (...a: unknown[]) => unknown)(host, options, callback);
-};
 
 export type RenderResult = { output: string; bundleSeconds: number; renderSeconds: number };
 
@@ -26,6 +19,7 @@ const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const seconds = (start: number) => (performance.now() - start) / 1000;
 
 export async function runRender(args: RenderArgs, log: (msg: string) => void = console.log): Promise<RenderResult> {
+  pinLocalhostToIpv4();
   const episodePath = path.resolve(args.episode);
   const episodeDir = path.dirname(episodePath);
   const spec = EpisodeSpecSchema.parse(readJson(episodePath));
