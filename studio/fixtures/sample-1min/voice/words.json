@@ -1,0 +1,662 @@
+[
+  {
+    "word": "Every",
+    "start": 0.3,
+    "end": 0.67
+  },
+  {
+    "word": "school",
+    "start": 0.73,
+    "end": 1.13
+  },
+  {
+    "word": "bus",
+    "start": 1.19,
+    "end": 1.5
+  },
+  {
+    "word": "in",
+    "start": 1.56,
+    "end": 1.84
+  },
+  {
+    "word": "America",
+    "start": 1.9,
+    "end": 2.33
+  },
+  {
+    "word": "is",
+    "start": 2.39,
+    "end": 2.67
+  },
+  {
+    "word": "painted",
+    "start": 2.73,
+    "end": 3.16
+  },
+  {
+    "word": "the",
+    "start": 3.22,
+    "end": 3.53
+  },
+  {
+    "word": "same",
+    "start": 3.59,
+    "end": 3.93
+  },
+  {
+    "word": "shade",
+    "start": 3.99,
+    "end": 4.36
+  },
+  {
+    "word": "of",
+    "start": 4.42,
+    "end": 4.7
+  },
+  {
+    "word": "yellow.",
+    "start": 4.76,
+    "end": 5.19
+  },
+  {
+    "word": "That",
+    "start": 5.7,
+    "end": 6.04
+  },
+  {
+    "word": "color",
+    "start": 6.1,
+    "end": 6.47
+  },
+  {
+    "word": "has",
+    "start": 6.53,
+    "end": 6.84
+  },
+  {
+    "word": "a",
+    "start": 6.9,
+    "end": 7.15
+  },
+  {
+    "word": "name,",
+    "start": 7.21,
+    "end": 7.58
+  },
+  {
+    "word": "and",
+    "start": 7.64,
+    "end": 7.95
+  },
+  {
+    "word": "it",
+    "start": 8.01,
+    "end": 8.29
+  },
+  {
+    "word": "has",
+    "start": 8.35,
+    "end": 8.66
+  },
+  {
+    "word": "a",
+    "start": 8.72,
+    "end": 8.97
+  },
+  {
+    "word": "history.",
+    "start": 9.03,
+    "end": 9.49
+  },
+  {
+    "word": "In",
+    "start": 10,
+    "end": 10.28
+  },
+  {
+    "word": "1939",
+    "start": 10.34,
+    "end": 10.68
+  },
+  {
+    "word": "a",
+    "start": 10.74,
+    "end": 10.99
+  },
+  {
+    "word": "meeting",
+    "start": 11.05,
+    "end": 11.48
+  },
+  {
+    "word": "of",
+    "start": 11.54,
+    "end": 11.82
+  },
+  {
+    "word": "educators",
+    "start": 11.88,
+    "end": 12.34
+  },
+  {
+    "word": "agreed",
+    "start": 12.4,
+    "end": 12.8
+  },
+  {
+    "word": "on",
+    "start": 12.86,
+    "end": 13.14
+  },
+  {
+    "word": "one",
+    "start": 13.2,
+    "end": 13.51
+  },
+  {
+    "word": "standard",
+    "start": 13.57,
+    "end": 14.03
+  },
+  {
+    "word": "color.",
+    "start": 14.09,
+    "end": 14.49
+  },
+  {
+    "word": "They",
+    "start": 15,
+    "end": 15.34
+  },
+  {
+    "word": "called",
+    "start": 15.4,
+    "end": 15.8
+  },
+  {
+    "word": "it",
+    "start": 15.86,
+    "end": 16.14
+  },
+  {
+    "word": "National",
+    "start": 16.2,
+    "end": 16.66
+  },
+  {
+    "word": "School",
+    "start": 16.72,
+    "end": 17.12
+  },
+  {
+    "word": "Bus",
+    "start": 17.18,
+    "end": 17.49
+  },
+  {
+    "word": "Chrome.",
+    "start": 17.55,
+    "end": 17.98
+  },
+  {
+    "word": "It",
+    "start": 18.49,
+    "end": 18.77
+  },
+  {
+    "word": "is",
+    "start": 18.83,
+    "end": 19.11
+  },
+  {
+    "word": "easy",
+    "start": 19.17,
+    "end": 19.51
+  },
+  {
+    "word": "to",
+    "start": 19.57,
+    "end": 19.85
+  },
+  {
+    "word": "see",
+    "start": 19.91,
+    "end": 20.22
+  },
+  {
+    "word": "in",
+    "start": 20.28,
+    "end": 20.56
+  },
+  {
+    "word": "the",
+    "start": 20.62,
+    "end": 20.93
+  },
+  {
+    "word": "early",
+    "start": 20.99,
+    "end": 21.36
+  },
+  {
+    "word": "morning",
+    "start": 21.42,
+    "end": 21.85
+  },
+  {
+    "word": "and",
+    "start": 21.91,
+    "end": 22.22
+  },
+  {
+    "word": "late",
+    "start": 22.28,
+    "end": 22.62
+  },
+  {
+    "word": "afternoon.",
+    "start": 22.68,
+    "end": 23.14
+  },
+  {
+    "word": "Since",
+    "start": 23.65,
+    "end": 24.02
+  },
+  {
+    "word": "then",
+    "start": 24.08,
+    "end": 24.42
+  },
+  {
+    "word": "the",
+    "start": 24.48,
+    "end": 24.79
+  },
+  {
+    "word": "rules",
+    "start": 24.85,
+    "end": 25.22
+  },
+  {
+    "word": "around",
+    "start": 25.28,
+    "end": 25.68
+  },
+  {
+    "word": "school",
+    "start": 25.74,
+    "end": 26.14
+  },
+  {
+    "word": "buses",
+    "start": 26.2,
+    "end": 26.57
+  },
+  {
+    "word": "have",
+    "start": 26.63,
+    "end": 26.97
+  },
+  {
+    "word": "only",
+    "start": 27.03,
+    "end": 27.37
+  },
+  {
+    "word": "grown.",
+    "start": 27.43,
+    "end": 27.83
+  },
+  {
+    "word": "Drivers",
+    "start": 28.34,
+    "end": 28.77
+  },
+  {
+    "word": "must",
+    "start": 28.83,
+    "end": 29.17
+  },
+  {
+    "word": "stop",
+    "start": 29.23,
+    "end": 29.57
+  },
+  {
+    "word": "when",
+    "start": 29.63,
+    "end": 29.97
+  },
+  {
+    "word": "the",
+    "start": 30.03,
+    "end": 30.34
+  },
+  {
+    "word": "red",
+    "start": 30.4,
+    "end": 30.71
+  },
+  {
+    "word": "lights",
+    "start": 30.77,
+    "end": 31.17
+  },
+  {
+    "word": "flash",
+    "start": 31.23,
+    "end": 31.6
+  },
+  {
+    "word": "and",
+    "start": 31.66,
+    "end": 31.97
+  },
+  {
+    "word": "the",
+    "start": 32.03,
+    "end": 32.34
+  },
+  {
+    "word": "stop",
+    "start": 32.4,
+    "end": 32.74
+  },
+  {
+    "word": "arm",
+    "start": 32.8,
+    "end": 33.11
+  },
+  {
+    "word": "swings",
+    "start": 33.17,
+    "end": 33.57
+  },
+  {
+    "word": "out.",
+    "start": 33.63,
+    "end": 33.97
+  },
+  {
+    "word": "Some",
+    "start": 34.48,
+    "end": 34.82
+  },
+  {
+    "word": "states",
+    "start": 34.88,
+    "end": 35.28
+  },
+  {
+    "word": "hand",
+    "start": 35.34,
+    "end": 35.68
+  },
+  {
+    "word": "out",
+    "start": 35.74,
+    "end": 36.05
+  },
+  {
+    "word": "fines",
+    "start": 36.11,
+    "end": 36.48
+  },
+  {
+    "word": "that",
+    "start": 36.54,
+    "end": 36.88
+  },
+  {
+    "word": "can",
+    "start": 36.94,
+    "end": 37.25
+  },
+  {
+    "word": "reach",
+    "start": 37.31,
+    "end": 37.68
+  },
+  {
+    "word": "a",
+    "start": 37.74,
+    "end": 37.99
+  },
+  {
+    "word": "thousand",
+    "start": 38.05,
+    "end": 38.51
+  },
+  {
+    "word": "dollars.",
+    "start": 38.57,
+    "end": 39.03
+  },
+  {
+    "word": "Every",
+    "start": 39.54,
+    "end": 39.91
+  },
+  {
+    "word": "school",
+    "start": 39.97,
+    "end": 40.37
+  },
+  {
+    "word": "bus",
+    "start": 40.43,
+    "end": 40.74
+  },
+  {
+    "word": "in",
+    "start": 40.8,
+    "end": 41.08
+  },
+  {
+    "word": "America",
+    "start": 41.14,
+    "end": 41.57
+  },
+  {
+    "word": "is",
+    "start": 41.63,
+    "end": 41.91
+  },
+  {
+    "word": "painted",
+    "start": 41.97,
+    "end": 42.4
+  },
+  {
+    "word": "the",
+    "start": 42.46,
+    "end": 42.77
+  },
+  {
+    "word": "same",
+    "start": 42.83,
+    "end": 43.17
+  },
+  {
+    "word": "shade",
+    "start": 43.23,
+    "end": 43.6
+  },
+  {
+    "word": "of",
+    "start": 43.66,
+    "end": 43.94
+  },
+  {
+    "word": "yellow.",
+    "start": 44,
+    "end": 44.43
+  },
+  {
+    "word": "That",
+    "start": 44.94,
+    "end": 45.28
+  },
+  {
+    "word": "color",
+    "start": 45.34,
+    "end": 45.71
+  },
+  {
+    "word": "has",
+    "start": 45.77,
+    "end": 46.08
+  },
+  {
+    "word": "a",
+    "start": 46.14,
+    "end": 46.39
+  },
+  {
+    "word": "name,",
+    "start": 46.45,
+    "end": 46.82
+  },
+  {
+    "word": "and",
+    "start": 46.88,
+    "end": 47.19
+  },
+  {
+    "word": "it",
+    "start": 47.25,
+    "end": 47.53
+  },
+  {
+    "word": "has",
+    "start": 47.59,
+    "end": 47.9
+  },
+  {
+    "word": "a",
+    "start": 47.96,
+    "end": 48.21
+  },
+  {
+    "word": "history.",
+    "start": 48.27,
+    "end": 48.73
+  },
+  {
+    "word": "In",
+    "start": 49.24,
+    "end": 49.52
+  },
+  {
+    "word": "1939",
+    "start": 49.58,
+    "end": 49.92
+  },
+  {
+    "word": "a",
+    "start": 49.98,
+    "end": 50.23
+  },
+  {
+    "word": "meeting",
+    "start": 50.29,
+    "end": 50.72
+  },
+  {
+    "word": "of",
+    "start": 50.78,
+    "end": 51.06
+  },
+  {
+    "word": "educators",
+    "start": 51.12,
+    "end": 51.58
+  },
+  {
+    "word": "agreed",
+    "start": 51.64,
+    "end": 52.04
+  },
+  {
+    "word": "on",
+    "start": 52.1,
+    "end": 52.38
+  },
+  {
+    "word": "one",
+    "start": 52.44,
+    "end": 52.75
+  },
+  {
+    "word": "standard",
+    "start": 52.81,
+    "end": 53.27
+  },
+  {
+    "word": "color.",
+    "start": 53.33,
+    "end": 53.73
+  },
+  {
+    "word": "They",
+    "start": 54.24,
+    "end": 54.58
+  },
+  {
+    "word": "called",
+    "start": 54.64,
+    "end": 55.04
+  },
+  {
+    "word": "it",
+    "start": 55.1,
+    "end": 55.38
+  },
+  {
+    "word": "National",
+    "start": 55.44,
+    "end": 55.9
+  },
+  {
+    "word": "School",
+    "start": 55.96,
+    "end": 56.36
+  },
+  {
+    "word": "Bus",
+    "start": 56.42,
+    "end": 56.73
+  },
+  {
+    "word": "Chrome.",
+    "start": 56.79,
+    "end": 57.22
+  },
+  {
+    "word": "It",
+    "start": 57.73,
+    "end": 58.01
+  },
+  {
+    "word": "is",
+    "start": 58.07,
+    "end": 58.35
+  },
+  {
+    "word": "easy",
+    "start": 58.41,
+    "end": 58.75
+  },
+  {
+    "word": "to",
+    "start": 58.81,
+    "end": 59.09
+  },
+  {
+    "word": "see",
+    "start": 59.15,
+    "end": 59.46
+  }
+]

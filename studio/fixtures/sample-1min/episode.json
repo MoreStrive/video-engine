@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "style": "flat-vector",
+  "fps": 30,
+  "audio": { "narration": "voice/narration.wav", "words": "voice/words.json", "music": "music/bed.wav" },
+  "chapters": [
+    { "title": "The Yellow Giant", "start": 0 },
+    { "title": "The Rules", "start": 25 }
+  ],
+  "captions": true,
+  "duration": 60,
+  "scenes": [
+    { "id": "s1", "start": 0, "end": 6, "transition": "cut", "layers": [
+      { "component": "TitleCard", "props": { "title": "Every School Bus Rule, Explained", "subtitle": "Why the yellow giant plays by its own rules" } }
+    ] },
+    { "id": "s2", "start": 6, "end": 13, "transition": "fade", "layers": [
+      { "component": "BackdropSet", "props": { "scene": "street" } },
+      { "component": "VehicleSet", "props": { "object": "bus", "motion": "drive-in", "size": 34 } },
+      { "component": "CalloutArrow", "props": { "target": { "x": 50, "y": 62 }, "label": "Stop arm" } }
+    ] },
+    { "id": "s3", "start": 13, "end": 19, "transition": "slide", "layers": [
+      { "component": "StatNumber", "props": { "value": 480000, "suffix": " buses", "caption": "School buses on US roads every school day" } }
+    ] },
+    { "id": "s4", "start": 19, "end": 25, "transition": "fade", "layers": [
+      { "component": "USMap", "props": { "highlight": ["NY", "CA", "TX"], "labels": [{ "state": "TX", "text": "Strictest fines" }], "mode": "fill" } }
+    ] },
+    { "id": "s5", "start": 25, "end": 31, "transition": "cut", "layers": [
+      { "component": "Timeline", "props": { "events": [
+        { "year": "1939", "label": "National Chrome Yellow" },
+        { "year": "1974", "label": "Federal safety standards" },
+        { "year": "1977", "label": "Crash tests required" },
+        { "year": "2024", "label": "Electric fleets" }
+      ] } }
+    ] },
+    { "id": "s6", "start": 31, "end": 37, "transition": "fade", "layers": [
+      { "component": "Comparison", "props": {
+        "left": { "title": "School bus", "object": "bus", "points": ["Built like a tank", "Strict inspections"] },
+        "right": { "title": "Family car", "object": "automobile", "points": ["Seatbelts", "Crumple zones"] }
+      } }
+    ] },
+    { "id": "s7", "start": 37, "end": 42, "transition": "slide", "layers": [
+      { "component": "BackdropSet", "props": { "scene": "rail" } },
+      { "component": "PeopleSilhouettes", "props": { "count": 7, "arrangement": "row", "highlight": 3 } }
+    ] },
+    { "id": "s8", "start": 42, "end": 48, "transition": "fade", "layers": [
+      { "component": "Quote", "props": { "text": "The safest way to get to school is on a school bus.", "source": "NHTSA" } }
+    ] },
+    { "id": "s9", "start": 48, "end": 54, "transition": "cut", "layers": [
+      { "component": "RankList", "props": { "title": "Most common violations", "items": [
+        { "rank": 1, "label": "Passing a stopped bus", "value": "41%" },
+        { "rank": 2, "label": "Speeding in school zones", "value": "27%" },
+        { "rank": 3, "label": "Ignoring crossing guards", "value": "12%" }
+      ] } }
+    ] },
+    { "id": "s10", "start": 54, "end": 60, "transition": "fade", "layers": [
+      { "component": "LabeledObjectScene", "props": { "items": [
+        { "object": "school", "label": "School" },
+        { "object": "bus", "label": "Bus" },
+        { "object": "house", "label": "Home" }
+      ] } }
+    ] }
+  ]
+}
