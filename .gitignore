@@ -30,3 +30,9 @@ Thumbs.db
 Desktop.ini
 *.egg-info/
 .pytest_cache/
+
+# Studio
+studio/out/
+studio/fixtures/**/renders/
+studio/fixtures/**/shorts/
+studio/fixtures/**/*.png
