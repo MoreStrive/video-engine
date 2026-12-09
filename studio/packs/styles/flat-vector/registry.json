@@ -1,6 +1,104 @@
 {
   "components": [
     {
+      "name": "BackdropSet",
+      "description": "Full-frame flat background: street, interior, sky, sea or rail. Put it as the first layer, then objects on top.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "enum": [
+              "street",
+              "interior",
+              "sky",
+              "sea",
+              "rail"
+            ],
+            "default": "street"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "scene": "street"
+      }
+    },
+    {
+      "name": "CalloutArrow",
+      "description": "A label with an arrow drawn to a point on screen (percent coordinates). Use on top of a scene to name a detail.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "target",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "target": {
+          "x": 62,
+          "y": 55
+        },
+        "label": "Stop arm"
+      }
+    },
+    {
       "name": "ChapterCard",
       "description": "Chapter title. \"full\" fills the screen between chapters; \"banner\" is a small tag in the top-left corner.",
       "aspects": [
@@ -39,6 +137,284 @@
         "number": 2,
         "title": "The Rules",
         "variant": "full"
+      }
+    },
+    {
+      "name": "LabeledObjectScene",
+      "description": "One to four objects (Fluent icons) with labels, popping in one by one. Use to introduce the things a sentence talks about.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "enum": [
+                    "1st-place-medal",
+                    "airplane",
+                    "alarm-clock",
+                    "ambulance",
+                    "american-football",
+                    "anatomical-heart",
+                    "anchor",
+                    "articulated-lorry",
+                    "automobile",
+                    "baby",
+                    "balance-scale",
+                    "ballot-box-with-ballot",
+                    "bank",
+                    "bar-chart",
+                    "baseball",
+                    "basketball",
+                    "battery",
+                    "beach-with-umbrella",
+                    "bell",
+                    "bicycle",
+                    "bomb",
+                    "bone",
+                    "books",
+                    "brain",
+                    "bread",
+                    "briefcase",
+                    "bullet-train",
+                    "bus",
+                    "calendar",
+                    "camera",
+                    "canoe",
+                    "castle",
+                    "cat-face",
+                    "chart-decreasing",
+                    "chart-increasing",
+                    "check-mark-button",
+                    "chicken",
+                    "church",
+                    "cityscape",
+                    "classical-building",
+                    "clipboard",
+                    "cloud-with-lightning-and-rain",
+                    "coin",
+                    "construction",
+                    "construction-worker",
+                    "convenience-store",
+                    "cow",
+                    "credit-card",
+                    "cross-mark",
+                    "crown",
+                    "deciduous-tree",
+                    "delivery-truck",
+                    "department-store",
+                    "derelict-house",
+                    "desert",
+                    "desktop-computer",
+                    "detective",
+                    "dna",
+                    "dog-face",
+                    "dollar-banknote",
+                    "droplet",
+                    "eagle",
+                    "electric-plug",
+                    "envelope",
+                    "evergreen-tree",
+                    "factory",
+                    "factory-worker",
+                    "farmer",
+                    "ferry",
+                    "fire",
+                    "fire-engine",
+                    "fire-extinguisher",
+                    "firefighter",
+                    "french-fries",
+                    "fuel-pump",
+                    "gear",
+                    "gem-stone",
+                    "globe-showing-americas",
+                    "hamburger",
+                    "hammer",
+                    "health-worker",
+                    "helicopter",
+                    "high-speed-train",
+                    "honeybee",
+                    "horse",
+                    "hospital",
+                    "hot-beverage",
+                    "hot-dog",
+                    "hotel",
+                    "hourglass-done",
+                    "house",
+                    "house-with-garden",
+                    "houses",
+                    "ice",
+                    "judge",
+                    "key",
+                    "kick-scooter",
+                    "laptop",
+                    "light-bulb",
+                    "light-rail",
+                    "locked",
+                    "locomotive",
+                    "magnifying-glass-tilted-left",
+                    "megaphone",
+                    "metro",
+                    "microscope",
+                    "mobile-phone",
+                    "money-bag",
+                    "mosquito",
+                    "motor-boat",
+                    "motorcycle",
+                    "mountain",
+                    "national-park",
+                    "newspaper",
+                    "no-entry",
+                    "office-building",
+                    "oil-drum",
+                    "old-man",
+                    "old-woman",
+                    "package",
+                    "page-facing-up",
+                    "palm-tree",
+                    "person",
+                    "pig",
+                    "pill",
+                    "pizza",
+                    "police-car",
+                    "police-car-light",
+                    "police-officer",
+                    "post-office",
+                    "prohibited",
+                    "pushpin",
+                    "racing-car",
+                    "radio",
+                    "railway-car",
+                    "receipt",
+                    "red-apple",
+                    "red-question-mark",
+                    "rocket",
+                    "sailboat",
+                    "satellite",
+                    "satellite-antenna",
+                    "school",
+                    "scroll",
+                    "seedling",
+                    "shark",
+                    "shield",
+                    "ship",
+                    "shopping-cart",
+                    "skull",
+                    "small-airplane",
+                    "snowflake",
+                    "stadium",
+                    "station",
+                    "statue-of-liberty",
+                    "stethoscope",
+                    "stop-sign",
+                    "stopwatch",
+                    "student",
+                    "sun",
+                    "syringe",
+                    "taxi",
+                    "teacher",
+                    "television",
+                    "tent",
+                    "test-tube",
+                    "toolbox",
+                    "tooth",
+                    "tornado",
+                    "tractor",
+                    "tram",
+                    "trophy",
+                    "vertical-traffic-light",
+                    "volcano",
+                    "warning",
+                    "water-wave",
+                    "world-map",
+                    "wrench"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 30
+                }
+              },
+              "required": [
+                "object",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "items": [
+          {
+            "object": "school",
+            "label": "School"
+          },
+          {
+            "object": "bus",
+            "label": "Bus"
+          },
+          {
+            "object": "house",
+            "label": "Home"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PeopleSilhouettes",
+      "description": "Simple people silhouettes in a row or a crowd; one can be highlighted. Use for \"people\", \"workers\", \"passengers\", statistics about groups.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 5
+          },
+          "arrangement": {
+            "type": "string",
+            "enum": [
+              "row",
+              "crowd"
+            ],
+            "default": "row"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "highlight": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 29
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "count": 7,
+        "arrangement": "row",
+        "highlight": 3
       }
     },
     {
@@ -116,6 +492,234 @@
       "exampleProps": {
         "title": "Every Rule Explained",
         "subtitle": "Why the rules exist in the first place"
+      }
+    },
+    {
+      "name": "VehicleSet",
+      "description": "A vehicle (any Fluent object) that drives in, drives through or idles on a lane. Pair with BackdropSet street or rail.",
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "1st-place-medal",
+              "airplane",
+              "alarm-clock",
+              "ambulance",
+              "american-football",
+              "anatomical-heart",
+              "anchor",
+              "articulated-lorry",
+              "automobile",
+              "baby",
+              "balance-scale",
+              "ballot-box-with-ballot",
+              "bank",
+              "bar-chart",
+              "baseball",
+              "basketball",
+              "battery",
+              "beach-with-umbrella",
+              "bell",
+              "bicycle",
+              "bomb",
+              "bone",
+              "books",
+              "brain",
+              "bread",
+              "briefcase",
+              "bullet-train",
+              "bus",
+              "calendar",
+              "camera",
+              "canoe",
+              "castle",
+              "cat-face",
+              "chart-decreasing",
+              "chart-increasing",
+              "check-mark-button",
+              "chicken",
+              "church",
+              "cityscape",
+              "classical-building",
+              "clipboard",
+              "cloud-with-lightning-and-rain",
+              "coin",
+              "construction",
+              "construction-worker",
+              "convenience-store",
+              "cow",
+              "credit-card",
+              "cross-mark",
+              "crown",
+              "deciduous-tree",
+              "delivery-truck",
+              "department-store",
+              "derelict-house",
+              "desert",
+              "desktop-computer",
+              "detective",
+              "dna",
+              "dog-face",
+              "dollar-banknote",
+              "droplet",
+              "eagle",
+              "electric-plug",
+              "envelope",
+              "evergreen-tree",
+              "factory",
+              "factory-worker",
+              "farmer",
+              "ferry",
+              "fire",
+              "fire-engine",
+              "fire-extinguisher",
+              "firefighter",
+              "french-fries",
+              "fuel-pump",
+              "gear",
+              "gem-stone",
+              "globe-showing-americas",
+              "hamburger",
+              "hammer",
+              "health-worker",
+              "helicopter",
+              "high-speed-train",
+              "honeybee",
+              "horse",
+              "hospital",
+              "hot-beverage",
+              "hot-dog",
+              "hotel",
+              "hourglass-done",
+              "house",
+              "house-with-garden",
+              "houses",
+              "ice",
+              "judge",
+              "key",
+              "kick-scooter",
+              "laptop",
+              "light-bulb",
+              "light-rail",
+              "locked",
+              "locomotive",
+              "magnifying-glass-tilted-left",
+              "megaphone",
+              "metro",
+              "microscope",
+              "mobile-phone",
+              "money-bag",
+              "mosquito",
+              "motor-boat",
+              "motorcycle",
+              "mountain",
+              "national-park",
+              "newspaper",
+              "no-entry",
+              "office-building",
+              "oil-drum",
+              "old-man",
+              "old-woman",
+              "package",
+              "page-facing-up",
+              "palm-tree",
+              "person",
+              "pig",
+              "pill",
+              "pizza",
+              "police-car",
+              "police-car-light",
+              "police-officer",
+              "post-office",
+              "prohibited",
+              "pushpin",
+              "racing-car",
+              "radio",
+              "railway-car",
+              "receipt",
+              "red-apple",
+              "red-question-mark",
+              "rocket",
+              "sailboat",
+              "satellite",
+              "satellite-antenna",
+              "school",
+              "scroll",
+              "seedling",
+              "shark",
+              "shield",
+              "ship",
+              "shopping-cart",
+              "skull",
+              "small-airplane",
+              "snowflake",
+              "stadium",
+              "station",
+              "statue-of-liberty",
+              "stethoscope",
+              "stop-sign",
+              "stopwatch",
+              "student",
+              "sun",
+              "syringe",
+              "taxi",
+              "teacher",
+              "television",
+              "tent",
+              "test-tube",
+              "toolbox",
+              "tooth",
+              "tornado",
+              "tractor",
+              "tram",
+              "trophy",
+              "vertical-traffic-light",
+              "volcano",
+              "warning",
+              "water-wave",
+              "world-map",
+              "wrench"
+            ],
+            "default": "bus"
+          },
+          "motion": {
+            "type": "string",
+            "enum": [
+              "drive-in",
+              "drive-through",
+              "idle"
+            ],
+            "default": "drive-in"
+          },
+          "size": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 70,
+            "default": 32
+          },
+          "flip": {
+            "type": "boolean",
+            "default": false
+          },
+          "lane": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 100,
+            "default": 78
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleProps": {
+        "object": "bus",
+        "motion": "idle",
+        "size": 32
       }
     }
   ]
