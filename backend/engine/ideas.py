@@ -43,6 +43,11 @@ class IdeaList(Out):
     ideas: list[Idea]
 
 
+def clean(text: str, limit: int = 200) -> str:
+    """Collapse all whitespace (newlines included) and truncate, for untrusted scraped text."""
+    return " ".join(text.split())[:limit]
+
+
 def outliers(videos: list[Video], ratio: float) -> list[tuple[Video, float]]:
     """Videos with at least `ratio` times the channel's median views, with their multiple."""
     if not videos:
@@ -68,15 +73,15 @@ def collect(profile: ChannelProfile, youtube, reddit, warn: Callable[[str], None
                 for video, multiple in outliers(youtube.channel_uploads(name, 50), profile.ideas.outlier_ratio):
                     candidates.append(Candidate(f"youtube:{name}",
                                                 f"{video.views:,} views, {multiple:.1f}x channel median",
-                                                video.title, video.url))
+                                                clean(video.title), video.url))
             elif kind == "reddit":
                 for post in reddit.top(name, "week", 25):
                     candidates.append(Candidate(f"reddit:r/{name}",
                                                 f"{post.score:,} upvotes, {post.comments:,} comments",
-                                                post.title, post.url))
+                                                clean(post.title), post.url))
             else:
                 for video in youtube.search(name, 25):
-                    candidates.append(Candidate(f"search:{name}", f"{video.views:,} views", video.title, video.url))
+                    candidates.append(Candidate(f"search:{name}", f"{video.views:,} views", clean(video.title), video.url))
             succeeded += 1
         except (TransientError, PermanentError) as exc:
             warn(f"WARNING: {kind} '{name}' failed: {exc}")
