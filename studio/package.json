@@ -14,6 +14,7 @@
     "check-all": "tsx scripts/check-component.ts --all",
     "make-fixture": "tsx scripts/make-fixture.ts",
     "render": "tsx scripts/render.ts",
+    "validate-episode": "tsx scripts/validate-episode.ts",
     "bench": "tsx scripts/bench.ts"
   },
   "dependencies": {
