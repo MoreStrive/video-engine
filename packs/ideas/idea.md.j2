@@ -1,0 +1,27 @@
+Propose new episode ideas for "{{ profile.name }}".
+
+Niche: {{ profile.positioning.niche }}
+Audience: {{ profile.positioning.audience }}
+Tone: {{ profile.positioning.tone }}
+Banned topics: {{ profile.positioning.banned_topics | join("; ") if profile.positioning.banned_topics else "none" }}
+Title patterns: {{ profile.packaging.title_patterns | join("; ") if profile.packaging.title_patterns else "none" }}
+
+Already made or proposed (do not repeat or closely copy):
+{% for title in existing %}
+- {{ title }}
+{% else %}
+- (none yet)
+{% endfor %}
+
+Demand signals (source | signal | title | url):
+{% for c in candidates %}
+- {{ c.source }} | {{ c.signal }} | {{ c.title }} | {{ c.url }}
+{% endfor %}
+
+Return JSON: ideas, at most {{ limit }} items, best first. Each idea:
+- title: the working title.
+- angles: exactly 3 alternative titles, following the title patterns where they fit.
+- score: 0-100, expected US/UK demand times fit with this channel.
+- why: 1-2 sentences.
+- evidence: 1-5 URLs copied exactly from the signals above.
+Skip banned topics and anything too close to an existing title.
