@@ -1,0 +1,25 @@
+Write the YouTube packaging for the episode "{{ episode.title }}".
+
+Title patterns this channel uses: {{ profile.packaging.title_patterns | join("; ") if profile.packaging.title_patterns else "none" }}
+
+Chapters:
+{% for c in chapters %}
+- {{ c.title }}
+{% endfor %}
+
+Script:
+<<<
+{{ script }}
+>>>
+
+Thumbnail objects you may use (copy one name exactly): {{ objects | join(", ") }}
+
+Return JSON:
+- titles: exactly 10 options, at most 70 characters each, accurate to what the video delivers.
+- thumbnails: exactly 5 options {headline: 2-5 words, at most 40 characters; object: one name from the list}.
+- description: two short paragraphs for viewers. No chapter list and no links; they are added automatically.
+- tags: 10-15 search phrases.
+{% if note %}
+
+Reviewer note: {{ note }}
+{% endif %}
