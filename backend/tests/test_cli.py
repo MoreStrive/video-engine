@@ -21,7 +21,7 @@ def test_validate_reports_config_error(tmp_path, capsys):
 def test_dry_run_reaches_uploaded_private(tmp_path, capsys):
     root = make_config_tree(tmp_path / "cfg")
     code = main([
-        "--root", str(root), "dry-run",
+        "--root", str(root), "dry-run", "--fake-workers",
         "--channel", "test-channel", "--storage", str(tmp_path / "storage"),
     ])
     out = capsys.readouterr().out
@@ -34,7 +34,7 @@ def test_dry_run_reaches_uploaded_private(tmp_path, capsys):
 
 def test_dry_run_recovers_jobs_left_running(tmp_path, capsys):
     root = make_config_tree(tmp_path / "cfg")
-    argv = ["--root", str(root), "dry-run", "--channel", "test-channel",
+    argv = ["--root", str(root), "dry-run", "--fake-workers", "--channel", "test-channel",
             "--storage", str(tmp_path / "storage")]
     assert main(argv) == 0
     conn = open_db(tmp_path / "storage" / "app.sqlite3")
@@ -54,7 +54,7 @@ def test_dry_run_recovers_jobs_left_running(tmp_path, capsys):
 
 def test_dry_run_unknown_channel(tmp_path, capsys):
     root = make_config_tree(tmp_path / "cfg")
-    code = main(["--root", str(root), "dry-run", "--channel", "nope", "--storage", str(tmp_path / "s")])
+    code = main(["--root", str(root), "dry-run", "--fake-workers", "--channel", "nope", "--storage", str(tmp_path / "s")])
     assert code == 2
     assert "unknown channel 'nope'" in capsys.readouterr().err
 
