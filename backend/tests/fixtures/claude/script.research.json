@@ -1,0 +1,16 @@
+{
+  "notes": [
+    "About 480,000 school buses carry roughly 25 million children each school day [s1].",
+    "The 1939 conference led by Frank Cyr chose National School Bus Chrome yellow [s2].",
+    "NHTSA describes compartmentalization: strong, closely spaced, high-backed padded seats [s3].",
+    "All 50 states make it illegal to pass a stopped school bus with its stop arm out [s4].",
+    "Federal Motor Vehicle Safety Standards for school buses took effect in 1977 [s5]."
+  ],
+  "sources": [
+    {"id": 1, "url": "https://www.nhtsa.gov/road-safety/school-bus-safety", "title": "School Bus Safety | NHTSA", "quote": "School buses are the safest vehicle on the road"},
+    {"id": 2, "url": "https://www.smithsonianmag.com/innovation/why-are-school-buses-yellow", "title": "Why Are School Buses Yellow?", "quote": "In 1939, Frank W. Cyr organized a conference"},
+    {"id": 3, "url": "https://www.nhtsa.gov/school-buses/seat-belts-school-buses", "title": "Seat Belts on School Buses | NHTSA", "quote": "protected through compartmentalization"},
+    {"id": 4, "url": "https://www.ncsl.org/transportation/school-bus-stop-arm-laws", "title": "School Bus Stop-Arm Laws | NCSL", "quote": "All 50 states have laws making it illegal to pass a school bus"},
+    {"id": 5, "url": "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-571", "title": "49 CFR Part 571 | eCFR", "quote": "Federal Motor Vehicle Safety Standards"}
+  ]
+}
