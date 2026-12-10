@@ -1,0 +1,15 @@
+Fact-check this narration script against its sources.
+
+Sources:
+{% for s in sources %}
+[s{{ s.id }}] {{ s.title }} ({{ s.url }}): "{{ s.quote }}"
+{% endfor %}
+
+Sentences:
+{% for sentence in sentences %}
+[{{ loop.index0 }}] {{ sentence }}
+{% endfor %}
+
+Flag a sentence when its claim is not supported by the source it cites, when it states a specific fact with no source tag, or when it overstates its source. Do not flag opinions, transitions or the call to action.
+
+Return JSON: flags [{sentence_index, reason}]; an empty list when everything is supported.

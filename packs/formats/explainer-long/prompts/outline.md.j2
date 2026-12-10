@@ -1,0 +1,18 @@
+Plan the episode "{{ episode.title }}".
+
+Research notes:
+{% for item in research.notes %}
+- {{ item }}
+{% endfor %}
+
+Structure: {{ format.structure | join(" -> ") }}. Use exactly {{ chapters }} chapters between the hook and the recap.
+
+Return JSON:
+- hook: 2-3 sentences that open the video with a concrete surprise.
+- chapters: exactly {{ chapters }} items {title (at most 50 characters), beats (3-6 points, each ending with its source tag like [s2])}.
+- recap: 1-2 sentences.
+- cta: 1 sentence.
+{% if note %}
+
+Reviewer note to address: {{ note }}
+{% endif %}
