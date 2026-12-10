@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import shutil
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -10,6 +12,17 @@ from pathlib import Path
 
 from engine.core.episodes import Episode
 from engine.util import iso, new_id
+
+
+MANIFEST = "manifest.json"
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -43,27 +56,56 @@ class ArtifactStore:
             stale=bool(row["stale"]),
         )
 
-    def put(self, episode: Episode, kind: str, data: bytes, ext: str, now: datetime) -> Artifact:
-        version = self.conn.execute(
+    def _next_version(self, episode_id: str, kind: str) -> int:
+        return self.conn.execute(
             "SELECT COALESCE(MAX(version), 0) + 1 FROM artifacts WHERE episode_id = ? AND kind = ?",
-            (episode.id, kind),
+            (episode_id, kind),
         ).fetchone()[0]
+
+    def _insert(
+        self, episode: Episode, kind: str, version: int, relative: str, sha256: str, now: datetime
+    ) -> Artifact:
+        artifact_id = new_id()
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO artifacts (id, episode_id, kind, version, relative_path, sha256, stale, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
+                (artifact_id, episode.id, kind, version, relative, sha256, iso(now)),
+            )
+        row = self.conn.execute("SELECT * FROM artifacts WHERE id = ?", (artifact_id,)).fetchone()
+        return self._from_row(row)
+
+    def put(self, episode: Episode, kind: str, data: bytes, ext: str, now: datetime) -> Artifact:
+        version = self._next_version(episode.id, kind)
         relative = f"{episode.channel_id}/{episode.id}/{kind}.v{version}{ext}"
         target = self.episodes_dir / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_name(target.name + ".tmp")
         tmp.write_bytes(data)
         os.replace(tmp, target)
-        artifact_id = new_id()
-        with self.conn:
-            self.conn.execute(
-                "INSERT INTO artifacts (id, episode_id, kind, version, relative_path, sha256, stale, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
-                (artifact_id, episode.id, kind, version, relative,
-                 hashlib.sha256(data).hexdigest(), iso(now)),
-            )
-        row = self.conn.execute("SELECT * FROM artifacts WHERE id = ?", (artifact_id,)).fetchone()
-        return self._from_row(row)
+        return self._insert(episode, kind, version, relative, hashlib.sha256(data).hexdigest(), now)
+
+    def put_dir(self, episode: Episode, kind: str, src_dir: Path, now: datetime) -> Artifact:
+        """Move a finished folder into place in one rename; its hash is the manifest's hash."""
+        src_dir = Path(src_dir)
+        try:
+            files: dict[str, str] = {}
+            for path in sorted(p for p in src_dir.rglob("*") if p.is_file()):
+                name = path.relative_to(src_dir).as_posix()
+                if name == MANIFEST:
+                    raise ValueError(f"'{MANIFEST}' is reserved in directory artifacts")
+                files[name] = _sha256_file(path)
+            manifest = json.dumps({"files": files}, sort_keys=True, indent=2).encode("utf-8")
+            (src_dir / MANIFEST).write_bytes(manifest)
+            version = self._next_version(episode.id, kind)
+            relative = f"{episode.channel_id}/{episode.id}/{kind}.v{version}"
+            target = self.episodes_dir / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(src_dir, target)
+        except BaseException:
+            shutil.rmtree(src_dir, ignore_errors=True)
+            raise
+        return self._insert(episode, kind, version, relative, hashlib.sha256(manifest).hexdigest(), now)
 
     def latest(self, episode_id: str, kind: str) -> Artifact | None:
         row = self.conn.execute(

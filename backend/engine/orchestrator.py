@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
@@ -44,12 +45,14 @@ class Orchestrator:
         workers: dict[str, Worker],
         clock: Callable[[], datetime] = utc_now,
         backoff_seconds: float = 30,
+        tmp_dir: Path | None = None,
     ) -> None:
         self.conn = conn
         self.config = config
         self.workers = workers
         self.clock = clock
         self.backoff_seconds = backoff_seconds
+        self.tmp_dir = Path(tmp_dir) if tmp_dir is not None else None
         self.episodes = EpisodeRepo(conn)
         self.artifacts = ArtifactStore(conn, episodes_dir)
         self.approvals = ApprovalService(conn)
@@ -151,6 +154,7 @@ class Orchestrator:
 
     def startup(self) -> int:
         """Call once when the worker process starts (e.g. after a reboot)."""
+        self._clean_tmp()
         recovered = self.jobs.recover_running(self.clock())
         for episode in self.episodes.list_active():
             try:
@@ -255,11 +259,26 @@ class Orchestrator:
         now = self.clock()
         self.budget.record(episode.id, worker.name, result.usage, now)  # spent either way
         if not self._is_current(job):
+            if result.dir is not None:
+                shutil.rmtree(result.dir, ignore_errors=True)
             return  # cancelled or the episode moved while the worker ran: discard
-        self.artifacts.put(episode, stage.produces, result.data, result.ext, now)
+        if result.dir is not None:
+            self.artifacts.put_dir(episode, stage.produces, result.dir, now)
+        else:
+            self.artifacts.put(episode, stage.produces, result.data, result.ext, now)
         self.jobs.complete(job.id, now)
         self.episodes.set_state(episode.id, next_state(episode.state), now)
         self.advance(episode.id)
+
+    def _clean_tmp(self) -> None:
+        if self.tmp_dir is None:
+            return
+        self.tmp_dir.mkdir(parents=True, exist_ok=True)
+        for child in self.tmp_dir.iterdir():
+            if child.is_dir():
+                shutil.rmtree(child, ignore_errors=True)
+            else:
+                child.unlink(missing_ok=True)
 
     def run_until_idle(self, max_steps: int = 1000) -> int:
         steps = 0

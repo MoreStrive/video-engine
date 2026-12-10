@@ -21,6 +21,15 @@ class Settings:
     def episodes_dir(self) -> Path:
         return self.storage_dir / "episodes"
 
+    @property
+    def tmp_dir(self) -> Path:
+        """Scratch space for directory artifacts; same volume as episodes so renames are atomic."""
+        return self.storage_dir / "tmp"
+
+    @property
+    def studio_dir(self) -> Path:
+        return self.root / "studio"
+
 
 def load_settings(root: Path | None = None, storage_dir: Path | None = None) -> Settings:
     root = Path(root) if root is not None else DEFAULT_ROOT
