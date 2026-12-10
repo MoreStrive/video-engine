@@ -130,3 +130,37 @@ def test_fakes_fail_on_request():
     assert reddit.top("x") == []
     with pytest.raises(TransientError):
         reddit.top("y")
+
+
+def test_malformed_youtube_response_is_a_permanent_error():
+    fetch = Routes({"channels": {"items": [{"contentDetails": {}}]}})
+    with pytest.raises(PermanentError, match="malformed response") as info:
+        YouTubeSearch("SECRET", fetch=fetch).channel_uploads("@x")
+    assert "SECRET" not in str(info.value)
+    with pytest.raises(PermanentError, match="malformed response"):
+        YouTubeSearch("K", fetch=Routes({"search": ["not", "a", "dict"]})).search("x")
+    bad_views = Routes({"search": {"items": [{"id": {"videoId": "z"}}]},
+                        "videos": {"items": [{"id": "z", "snippet": {"title": "t"},
+                                              "statistics": {"viewCount": "many"}}]}})
+    with pytest.raises(PermanentError, match="malformed response"):
+        YouTubeSearch("K", fetch=bad_views).search("x")
+
+
+def test_malformed_reddit_response_is_a_permanent_error():
+    null_score = {"data": {"children": [{"data": {"title": "t", "permalink": "/p", "score": None}}]}}
+    with pytest.raises(PermanentError, match="malformed response"):
+        RedditTop(fetch=Routes({"top.json": null_score})).top("x")
+    with pytest.raises(PermanentError, match="malformed response"):
+        RedditTop(fetch=Routes({"top.json": {"data": None}})).top("x")
+    with pytest.raises(PermanentError, match="malformed response"):
+        RedditTop(fetch=Routes({"top.json": {"data": {"children": [None]}}})).top("x")
+
+
+def test_get_json_maps_truncated_responses_to_transient():
+    import http.client
+
+    def truncated(req, timeout):
+        raise http.client.IncompleteRead(b"")
+
+    with pytest.raises(TransientError):
+        get_json("https://x/y", opener=truncated)

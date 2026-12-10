@@ -6,6 +6,7 @@ from urllib.parse import quote, urlencode
 from engine.adapters.http import Fetch, HttpStatusError, get_json
 from engine.workers.base import PermanentError, TransientError
 
+MALFORMED = (KeyError, TypeError, ValueError, AttributeError, IndexError)
 USER_AGENT = "video-engine/0.1"
 
 
@@ -34,15 +35,18 @@ class RedditTop:
                 raise TransientError(message) from None
             raise PermanentError(message) from None
         posts = []
-        for child in data.get("data", {}).get("children", []):
-            item = child.get("data", {})
-            posts.append(Post(
-                title=item.get("title", ""),
-                url="https://www.reddit.com" + item.get("permalink", ""),
-                score=int(item.get("score", 0)),
-                comments=int(item.get("num_comments", 0)),
-                subreddit=subreddit,
-            ))
+        try:
+            for child in data.get("data", {}).get("children", []):
+                item = child.get("data", {})
+                posts.append(Post(
+                    title=item.get("title", ""),
+                    url="https://www.reddit.com" + item.get("permalink", ""),
+                    score=int(item.get("score", 0)),
+                    comments=int(item.get("num_comments", 0)),
+                    subreddit=subreddit,
+                ))
+        except MALFORMED:
+            raise PermanentError(f"reddit r/{subreddit}: malformed response") from None
         return posts
 
 

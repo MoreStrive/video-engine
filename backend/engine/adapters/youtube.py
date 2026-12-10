@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from engine.adapters.http import Fetch, HttpStatusError, get_json
 from engine.workers.base import PermanentError, TransientError
 
+MALFORMED = (KeyError, TypeError, ValueError, AttributeError, IndexError)
 API = "https://www.googleapis.com/youtube/v3/"
 
 
@@ -40,24 +41,40 @@ class YouTubeSearch:
 
     def channel_uploads(self, handle: str, limit: int = 50) -> list[Video]:
         data = self._get("channels", part="contentDetails", forHandle=handle)
-        items = data.get("items") or []
-        if not items:
-            raise PermanentError(f"youtube: no channel for handle {handle}")
-        playlist = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        try:
+            items = data.get("items") or []
+            if not items:
+                raise PermanentError(f"youtube: no channel for handle {handle}")
+            playlist = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        except MALFORMED:
+            raise PermanentError("youtube channels: malformed response") from None
         listing = self._get("playlistItems", part="contentDetails", playlistId=playlist, maxResults=min(limit, 50))
-        ids = [item["contentDetails"]["videoId"] for item in listing.get("items", [])]
+        try:
+            ids = [item["contentDetails"]["videoId"] for item in listing.get("items", [])]
+        except MALFORMED:
+            raise PermanentError("youtube playlistItems: malformed response") from None
         return self._videos(ids, channel=handle)
 
     def search(self, keyword: str, limit: int = 25) -> list[Video]:
         data = self._get("search", part="snippet", type="video", q=keyword, maxResults=min(limit, 50),
                          order="relevance", relevanceLanguage="en", regionCode="US")
-        ids = [item["id"]["videoId"] for item in data.get("items", []) if item.get("id", {}).get("videoId")]
+        try:
+            ids = [item["id"]["videoId"] for item in data.get("items", []) if item.get("id", {}).get("videoId")]
+        except MALFORMED:
+            raise PermanentError("youtube search: malformed response") from None
         return self._videos(ids, channel="")
 
     def _videos(self, ids: list[str], channel: str) -> list[Video]:
         if not ids:
             return []
         data = self._get("videos", part="snippet,statistics", id=",".join(ids))
+        try:
+            return self._parse_videos(data, channel)
+        except MALFORMED:
+            raise PermanentError("youtube videos: malformed response") from None
+
+    @staticmethod
+    def _parse_videos(data: dict, channel: str) -> list[Video]:
         return [
             Video(
                 id=item["id"],

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -28,7 +29,7 @@ def get_json(url: str, headers: Mapping[str, str] | None = None, timeout: float 
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", "replace")[:2000] if exc.fp is not None else ""
         raise HttpStatusError(exc.code, body) from None
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+    except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as exc:
         raise TransientError(f"network error: {type(exc).__name__}") from None
     except (json.JSONDecodeError, UnicodeDecodeError):
         raise TransientError("response was not JSON") from None
