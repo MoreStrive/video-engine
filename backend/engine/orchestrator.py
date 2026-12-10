@@ -12,6 +12,7 @@ from engine.config.schemas import ChannelProfile, FormatPack
 from engine.core.approvals import APPROVED, REJECTED, Approval, ApprovalError, ApprovalService
 from engine.core.artifacts import ArtifactStore
 from engine.core.budget import BudgetExceeded, BudgetGuard
+from engine.core.costs import CostLedger, Pricing
 from engine.core.episodes import Episode, EpisodeRepo
 from engine.core.jobs import Job, JobQueue, JobStatus
 from engine.core.states import (
@@ -45,6 +46,7 @@ class Orchestrator:
         workers: dict[str, Worker],
         clock: Callable[[], datetime] = utc_now,
         backoff_seconds: float = 30,
+        pricing: Pricing | None = None,
         tmp_dir: Path | None = None,
     ) -> None:
         self.conn = conn
@@ -58,6 +60,7 @@ class Orchestrator:
         self.approvals = ApprovalService(conn)
         self.jobs = JobQueue(conn)
         self.budget = BudgetGuard(conn)
+        self.costs = CostLedger(conn, pricing or Pricing.load())
 
     # ---- queries -------------------------------------------------------
 
@@ -258,6 +261,7 @@ class Orchestrator:
             return
         now = self.clock()
         self.budget.record(episode.id, worker.name, result.usage, now)  # spent either way
+        self.costs.record(episode.id, worker.name, result.costs, now)
         if not self._is_current(job):
             if result.dir is not None:
                 shutil.rmtree(result.dir, ignore_errors=True)
