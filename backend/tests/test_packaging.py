@@ -82,3 +82,12 @@ def test_srt_groups_six_words_and_breaks_on_gaps():
     assert blocks[1] == "2\n00:00:02,400 --> 00:00:03,160\nw6 w7"
     assert blocks[2] == "3\n00:00:10,000 --> 00:00:10,400\nlate"
     assert srt_time(3725.5) == "01:02:05,500"
+
+
+def test_packaging_errors_counts_chapters_and_sources_in_description():
+    objects = set(fluent_objects(REPO / "studio" / "packs" / "styles" / "flat-vector"))
+    pack = PackagingOut.model_validate({**PACK, "description": "d" * 4900})
+    assert packaging_errors(pack, objects) == []
+    sources = [{"title": "S" * 40, "url": "https://example.com/" + "u" * 40}] * 3
+    errors = packaging_errors(pack, objects, CHAPTERS, sources)
+    assert any("after chapters and sources; max 5000" in e for e in errors)

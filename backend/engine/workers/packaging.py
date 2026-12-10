@@ -13,7 +13,9 @@ from engine.workers.narration import Word, load_words
 TITLE_COUNT = 10
 THUMB_COUNT = 5
 HEADLINE_MAX = 40
-TITLE_MAX = 100
+TITLE_MAX = 100  # YouTube hard cap; the prompt targets 70
+DESCRIPTION_MAX = 5000  # YouTube hard cap for the final description
+TAGS_MAX = 450  # YouTube hard cap is 500; keep a margin
 ACCENTS = ["#F4B400", "#E4572E", "#2E86AB", "#1FA463", "#8E44AD"]
 
 
@@ -29,7 +31,8 @@ class PackagingOut(Out):
     tags: list[str]
 
 
-def packaging_errors(pack: PackagingOut, objects: set[str]) -> list[str]:
+def packaging_errors(pack: PackagingOut, objects: set[str], chapters: list[dict] | None = None,
+                     sources: list[dict] | None = None) -> list[str]:
     errors = []
     if len(pack.titles) != TITLE_COUNT:
         errors.append(f"exactly {TITLE_COUNT} titles are required, got {len(pack.titles)}")
@@ -45,10 +48,15 @@ def packaging_errors(pack: PackagingOut, objects: set[str]) -> list[str]:
             errors.append(f"thumbnail {n}: object '{thumb.object}' is not in the list")
     if not pack.tags:
         errors.append("at least one tag is required")
-    if sum(len(t) for t in pack.tags) > 450:
-        errors.append("tags are too long in total; keep them under 450 characters")
+    if sum(len(t) for t in pack.tags) > TAGS_MAX:
+        errors.append(f"tags are too long in total; keep them under {TAGS_MAX} characters")
     if not pack.description.strip():
         errors.append("the description must not be empty")
+    else:
+        final = full_description(pack.description, chapters or [], sources or [])
+        if len(final) > DESCRIPTION_MAX:
+            errors.append(f"description is {len(final)} chars after chapters and sources; "
+                          f"max {DESCRIPTION_MAX} — shorten the description")
     return errors
 
 
@@ -120,7 +128,7 @@ class PackagingWorker:
         pack = env.claude.structured(
             cc, "packaging", env.prompts.render(fmt, "system", **variables),
             env.prompts.render(fmt, "packaging", **variables, script=script_md, chapters=chapters, objects=objects),
-            PackagingOut, check=lambda p: packaging_errors(p, set(objects)),
+            PackagingOut, check=lambda p: packaging_errors(p, set(objects), chapters, sources),
         )
         media = env.media(style, voice_dir)
         thumbnails = [{"headline": t.headline, "object": t.object, "accent": ACCENTS[n % len(ACCENTS)]}
