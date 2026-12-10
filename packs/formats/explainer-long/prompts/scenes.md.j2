@@ -1,0 +1,25 @@
+Plan the visuals for chapter {{ chapter_index + 1 }} of {{ chapter_count }}: "{{ chapter_title }}".
+The component registry above lists every component you may use, with its props schema and an example. Use only those components, with props that match their schemas.
+
+Sentences (index, start-end in seconds, text):
+{% for s in sentences %}
+[{{ s.index }}] {{ "%.1f" | format(s.start) }}-{{ "%.1f" | format(s.end) }} {{ s.text }}
+{% endfor %}
+
+Rules:
+- Return scenes in order. The first scene starts at sentence 0; each scene lasts until the next scene starts. Change scene every 1-3 sentences, about every 5-12 seconds.
+- Each scene has 1-3 layers, drawn back to front. Use at most one full-frame component per scene.
+- props is a JSON object written as a string, for example "{\"title\": \"School buses\"}".
+- transition is cut, fade or slide.
+- missing: when no component can show what the narration needs, describe the visual you wanted in under 15 words; otherwise "".
+{% if fix %}
+
+Fix these problems from your last plan for this chapter:
+{% for problem in fix %}
+- {{ problem }}
+{% endfor %}
+{% endif %}
+{% if note %}
+
+Reviewer note: {{ note }}
+{% endif %}
