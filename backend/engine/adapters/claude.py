@@ -135,10 +135,25 @@ def cost_line(model: str, usage: Any) -> CostLine:
     )
 
 
+TRANSIENT_ERROR_TYPES = {"overloaded_error", "api_error", "rate_limit_error", "timeout_error"}
+
+
+def _error_type(body: Any) -> str:
+    """Error type from an API error body; SSE error events arrive on a 200 response."""
+    if not isinstance(body, dict):
+        return ""
+    inner = body.get("error")
+    if isinstance(inner, dict) and isinstance(inner.get("type"), str):
+        return inner["type"]
+    kind = body.get("type")
+    return kind if isinstance(kind, str) and kind != "error" else ""
+
+
 def map_status_error(exc: anthropic.APIStatusError) -> Exception:
     status = exc.status_code
+    error_type = _error_type(getattr(exc, "body", None))
     message = f"claude: HTTP {status} {type(exc).__name__}"
-    if status in (408, 429) or status >= 500:
+    if error_type in TRANSIENT_ERROR_TYPES or status in (408, 429) or status >= 500:
         return TransientError(message)
     return PermanentError(message)
 

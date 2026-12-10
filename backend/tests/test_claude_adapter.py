@@ -214,3 +214,17 @@ def test_fake_claude_runs_the_same_repair_loop(tmp_path):
 
 def test_tally_usage_is_empty_when_nothing_was_spent():
     assert Tally().usage() == []
+
+
+@pytest.mark.parametrize("error_type, kind", [
+    ("overloaded_error", TransientError),
+    ("api_error", TransientError),
+    ("rate_limit_error", TransientError),
+    ("invalid_request_error", PermanentError),
+])
+def test_mid_stream_error_events_are_classified_by_error_type(error_type, kind):
+    body = {"type": "error", "error": {"type": error_type, "message": "x"}}
+    error = anthropic.APIStatusError("boom", response=httpx.Response(200, request=REQ), body=body)
+    claude, _ = client(error)
+    with pytest.raises(kind):
+        claude.text(CallContext(), "script.write", "S", "P")
