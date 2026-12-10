@@ -74,15 +74,23 @@ class Orchestrator:
     # ---- commands ------------------------------------------------------
 
     def create_episode(
-        self, channel_id: str, title: str, topic: dict, pack_revision: str = "unknown"
+        self,
+        channel_id: str,
+        title: str,
+        topic: dict,
+        pack_revision: str = "unknown",
+        format_id: str | None = None,
     ) -> Episode:
         profile = self.config.profiles.get(channel_id)
         if profile is None:
             raise KeyError(f"unknown channel '{channel_id}'")
+        if format_id is None:
+            format_id = self.config.long_format(profile).id
+        fmt = self.config.formats.get(format_id)
+        if fmt is None or fmt.kind != "long":
+            raise ValueError(f"'{format_id}' is not a long format")
         now = self.clock()
-        episode = self.episodes.create(
-            channel_id, self.config.long_format(profile).id, title, pack_revision, now
-        )
+        episode = self.episodes.create(channel_id, format_id, title, pack_revision, now)
         data = json.dumps(topic, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
         self.artifacts.put(episode, "topic", data, ".json", now)
         return self.advance(episode.id)
@@ -232,7 +240,7 @@ class Orchestrator:
         ctx = WorkerContext(
             episode=episode,
             profile=profile,
-            format=self._format_for(profile, job.stage),
+            format=self._format_for(episode, profile, job.stage),
             inputs=self._inputs(episode.id, stage.produces),
             note=job.note,
         )
@@ -295,10 +303,10 @@ class Orchestrator:
     def _profile(self, episode: Episode) -> ChannelProfile:
         return self.config.profiles[episode.channel_id]
 
-    def _format_for(self, profile: ChannelProfile, stage: State) -> FormatPack:
+    def _format_for(self, episode: Episode, profile: ChannelProfile, stage: State) -> FormatPack:
         if stage == State.SHORTS_CUTTING:
             return self.config.short_format(profile)
-        return self.config.long_format(profile)
+        return self.config.formats[episode.format_id]
 
     def _inputs(self, episode_id: str, produces: str) -> dict[str, Path]:
         inputs: dict[str, Path] = {}

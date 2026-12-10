@@ -1,0 +1,12 @@
+# Model per Claude task. A channel profile can override with `models: {<task or prefix>: <model id>}`.
+# estimate_tokens is the input+output a call usually needs; BudgetGuard checks it before a worker runs.
+tasks:
+  idea:             { model: claude-sonnet-5-5, effort: medium, thinking: true,  estimate_tokens: 60000 }
+  script.research:  { model: claude-opus-5-5,   effort: high,   thinking: true,  estimate_tokens: 200000 }
+  script.outline:   { model: claude-opus-5-5,   effort: high,   thinking: true,  estimate_tokens: 40000 }
+  script.write:     { model: claude-opus-5-5,   effort: high,   thinking: true,  estimate_tokens: 80000 }
+  script.factcheck: { model: claude-sonnet-5-5, effort: medium, thinking: true,  estimate_tokens: 40000 }
+  scenes:           { model: claude-sonnet-5-5, effort: medium, thinking: true,  estimate_tokens: 300000 }
+  shorts:           { model: claude-sonnet-5-5, effort: medium, thinking: true,  estimate_tokens: 40000 }
+  packaging:        { model: claude-sonnet-5-5, effort: medium, thinking: true,  estimate_tokens: 60000 }
+  smoke:            { model: claude-haiku-5-5,  effort: null,   thinking: false, estimate_tokens: 200 }

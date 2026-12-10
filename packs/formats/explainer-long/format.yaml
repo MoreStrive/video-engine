@@ -4,3 +4,4 @@ aspect: "16:9"            # luôn để trong ngoặc kép: YAML hiểu 16:9 kh�
 target_minutes: [15, 20]
 target_words: [2200, 3000]
 structure: [hook, chapters, recap, cta]
+chapters: 5

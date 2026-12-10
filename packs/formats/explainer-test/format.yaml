@@ -1,0 +1,10 @@
+# Short test format for acceptance runs with real Claude (2-3 minutes). Uses explainer-long's prompts.
+id: explainer-test
+kind: long
+aspect: "16:9"
+target_minutes: [2, 3]
+target_words: [300, 450]
+structure: [hook, chapters, recap, cta]
+chapters: 2
+prompts_from: explainer-long
+web_search_max_uses: 8
