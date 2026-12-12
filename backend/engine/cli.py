@@ -3,19 +3,25 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
+from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from engine.config.loader import ConfigError, ConfigSet, load_config
 from engine.core.audit import list_events
 from engine.core.costs import CostLedger, Pricing
 from engine.core.db import open_db
+from engine.core.jobs import JobStatus
 from engine.core.states import State
 from engine.orchestrator import Orchestrator
+from engine.util import utc_now
 from engine.settings import DEFAULT_ROOT, Settings, load_env, load_settings, repo_revision
 from engine.workers.base import PermanentError, TransientError
 from engine.workers.fakes import fake_workers
 
 MAX_APPROVAL_ROUNDS = 10
+MAX_WAIT_SECONDS = 15 * 60
 DRY_FORMAT = "explainer-test"
 ARTIFACT_KINDS = ("script", "voice", "scenes", "render", "shorts", "packaging")
 
@@ -80,22 +86,42 @@ def _print_costs(conn, episode_id: str) -> None:
     print(f"Total: ${sum(r['usd'] for r in rows):.4f}")
 
 
+def _run_until_settled(orch: Orchestrator, episode_id: str, sleep: Callable[[float], None],
+                       clock: Callable[[], datetime]) -> None:
+    """Run jobs; when one is waiting out a retry backoff, sleep until it is due and go on."""
+    while True:
+        orch.run_until_idle()
+        job = orch.jobs.open_job(episode_id)
+        if job is None or job.status != JobStatus.QUEUED:
+            return
+        wait = (job.next_run_at - clock()).total_seconds()
+        if wait <= 0:
+            return
+        print(f"Waiting {min(wait, MAX_WAIT_SECONDS):.0f}s to retry {job.stage} ({job.last_error})")
+        sleep(min(wait, MAX_WAIT_SECONDS))
+
+
 def _run_episode(root: Path, config: ConfigSet, args: argparse.Namespace, settings: Settings, workers: dict,
-                 format_id: str | None, approve_final: bool, decided_by: str) -> int:
+                 format_id: str | None, approve_final: bool, decided_by: str,
+                 sleep: Callable[[float], None] = time.sleep,
+                 clock: Callable[[], datetime] = utc_now) -> int:
     conn = open_db(settings.db_path)
     try:
-        orch = Orchestrator(conn, config, settings.episodes_dir, workers, tmp_dir=settings.tmp_dir)
+        orch = Orchestrator(conn, config, settings.episodes_dir, workers, tmp_dir=settings.tmp_dir,
+                            clock=clock)
         orch.startup()
         episode = orch.create_episode(
             args.channel, args.title, {"title": args.title, "source": decided_by},
             pack_revision=repo_revision(root), format_id=format_id,
         )
         for _ in range(MAX_APPROVAL_ROUNDS):
-            orch.run_until_idle()
+            _run_until_settled(orch, episode.id, sleep, clock)
             pending = orch.pending_approval(episode.id)
             if pending is None or (str(pending.gate) == "final" and not approve_final):
                 break
             orch.decide(pending.id, approve=True, expected_hash=pending.payload_hash, decided_by=decided_by)
+        else:
+            print(f"Stopped after {MAX_APPROVAL_ROUNDS} approval rounds; the episode may not be finished.")
         for event in list_events(conn, target_id=episode.id):
             if event["event_type"] == "episode.state":
                 print(f"{event['payload']['from']} -> {event['payload']['to']}")
@@ -203,10 +229,11 @@ def _smoke(root: Path) -> int:
         print(f"SMOKE FAILED: {exc}", file=sys.stderr)
         return 1
     pricing = Pricing.load()
-    line = cc.tally.lines[-1]
     print(f"Reply: {reply}")
-    print(f"Model: {line.model}")
-    print(f"Tokens: input {line.input_tokens}, output {line.output_tokens}")
+    if cc.tally.lines:
+        line = cc.tally.lines[-1]
+        print(f"Model: {line.model}")
+        print(f"Tokens: input {line.input_tokens}, output {line.output_tokens}")
     print(f"USD: {sum(pricing.usd(x) for x in cc.tally.lines):.6f}")
     return 0
 

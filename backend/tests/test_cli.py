@@ -73,3 +73,43 @@ def test_settings_storage_precedence(tmp_path, monkeypatch):
     assert settings.db_path == tmp_path / "env" / "app.sqlite3"
     assert settings.episodes_dir == tmp_path / "env" / "episodes"
     assert load_settings(root=tmp_path, storage_dir=tmp_path / "arg").storage_dir == tmp_path / "arg"
+
+
+def test_run_episode_waits_out_a_transient_error(tmp_path, capsys):
+    import argparse
+
+    from engine.cli import _run_episode
+    from engine.config.loader import load_config
+    from engine.workers.fakes import fake_workers
+    from tests.factories import MutableClock
+
+    root = make_config_tree(tmp_path / "cfg")
+    settings = load_settings(root, tmp_path / "storage")
+    workers = fake_workers()
+    workers["script"].fail_times = 1
+    clock = MutableClock()
+    sleeps: list[float] = []
+
+    def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        clock.advance(seconds)
+
+    args = argparse.Namespace(channel="test-channel", title="T")
+    code = _run_episode(root, load_config(root), args, settings, workers, None, True, "test",
+                        sleep=fake_sleep, clock=clock)
+    assert code == 0
+    assert len(sleeps) == 1 and 0 < sleeps[0] <= 900
+    assert "Final state: UPLOADED_PRIVATE" in capsys.readouterr().out
+
+
+def test_smoke_without_a_cost_line_does_not_crash(tmp_path, monkeypatch, capsys):
+    import engine.cli as cli
+
+    class Silent:
+        def text(self, cc, *args, **kwargs):
+            return "ok"
+
+    monkeypatch.setattr(cli, "_claude", lambda settings: Silent())
+    root = make_config_tree(tmp_path / "cfg")
+    assert main(["--root", str(root), "smoke", "claude"]) == 0
+    assert "Reply: ok" in capsys.readouterr().out
