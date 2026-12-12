@@ -136,3 +136,30 @@ def test_fake_renderer_writes_files_and_records_calls(tmp_path):
     out = fake.render_short(episode, {}, 1.0, 31.0, "Hook", tmp_path / "a" / "s.mp4")
     assert out.read_bytes() == b"fake short"
     assert fake.calls[-1] == ("short", {"start": 1.0, "end": 31.0, "hook": "Hook", "out": out})
+
+
+def test_api_keys_are_not_passed_to_node(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-secret")
+    monkeypatch.setenv("YOUTUBE_API_KEY", "yt-secret")
+    monkeypatch.setenv("KEEP_ME", "1")
+    run = FakeRun((0, "OK\n", ""))
+    renderer, studio, episode, _ = _renderer(tmp_path, run)
+    renderer.validate(episode)
+    env = run.calls[0][1]["env"]
+    assert "ANTHROPIC_API_KEY" not in env and "YOUTUBE_API_KEY" not in env
+    assert env["KEEP_ME"] == "1"
+
+
+def test_validate_timeout_is_transient(tmp_path):
+    run = FakeRun(subprocess.TimeoutExpired("node", 600))
+    renderer, studio, episode, _ = _renderer(tmp_path, run)
+    with pytest.raises(TransientError, match="timed out"):
+        renderer.validate(episode)
+
+
+def test_hook_that_looks_like_a_flag_is_refused(tmp_path):
+    run = FakeRun()
+    renderer, studio, episode, media = _renderer(tmp_path, run)
+    with pytest.raises(PermanentError, match="hook"):
+        renderer.render_short(episode, media, 1.0, 20.0, "--out evil", tmp_path / "s.mp4")
+    assert run.calls == []

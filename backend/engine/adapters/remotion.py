@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -11,6 +12,7 @@ from typing import Protocol
 from engine.workers.base import PermanentError, TransientError
 
 GB = 1024**3
+SECRET_ENV = ('ANTHROPIC_API_KEY', 'YOUTUBE_API_KEY')
 
 
 class Renderer(Protocol):
@@ -56,11 +58,15 @@ class RemotionRenderer:
         return [node, str(cli), f"scripts/{script}", *args]
 
     def _exec(self, cmd: list[str], timeout: float) -> subprocess.CompletedProcess:
-        return self.run(cmd, cwd=self.studio_dir, capture_output=True, text=True,
+        env = {k: v for k, v in os.environ.items() if k not in SECRET_ENV}
+        return self.run(cmd, cwd=self.studio_dir, capture_output=True, text=True, env=env,
                         encoding="utf-8", errors="replace", timeout=timeout, check=False)
 
     def validate(self, episode_json: Path) -> list[str]:
-        proc = self._exec(self._cmd("validate-episode.ts", str(episode_json)), 600)
+        try:
+            proc = self._exec(self._cmd("validate-episode.ts", str(episode_json)), 600)
+        except subprocess.TimeoutExpired as exc:
+            raise TransientError("validate-episode timed out after 600s") from exc
         if proc.returncode == 0:
             return []
         errors = [line[len("ERROR: "):] for line in proc.stdout.splitlines() if line.startswith("ERROR: ")]
@@ -81,7 +87,8 @@ class RemotionRenderer:
             self._check_disk(out)
         out.parent.mkdir(parents=True, exist_ok=True)
         self.tmp_dir.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix="render-", dir=self.tmp_dir) as work_name:
+        with tempfile.TemporaryDirectory(prefix="render-", dir=self.tmp_dir,
+                                         ignore_cleanup_errors=True) as work_name:
             work = Path(work_name)
             shutil.copy2(episode_json, work / "episode.json")
             for rel, src in media.items():
@@ -110,6 +117,8 @@ class RemotionRenderer:
 
     def render_short(self, episode_json, media, start, end, hook, out):
         extra = ["--short", f"{start:.3f}-{end:.3f}"]
+        if hook and hook.lstrip().startswith("-"):  # the studio parser takes `--hook <text>` only
+            raise PermanentError("hook text must not start with '-'")
         if hook:
             extra += ["--hook", hook]
         return self._render(episode_json, media, extra, out, video=True)
