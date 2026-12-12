@@ -174,6 +174,22 @@ def text_blocks(message: Any) -> list[str]:
     return [b.text for b in message.content if getattr(b, "type", "") == "text"]
 
 
+def answer_text(message: Any) -> str:
+    """The final answer of a search turn: all text after the last search result (else the last block)."""
+    tail: list[str] = []
+    seen_result = False
+    for block in message.content:
+        kind = getattr(block, "type", "")
+        if kind == "web_search_tool_result":
+            tail, seen_result = [], True
+        elif kind == "text":
+            tail.append(block.text)
+    if seen_result:
+        return "".join(tail)
+    blocks = text_blocks(message)
+    return blocks[-1] if blocks else ""
+
+
 class ClaudeClient(ClaudeBase):
     def __init__(self, sdk: Any, models: ModelTable) -> None:
         self.sdk = sdk
@@ -205,10 +221,9 @@ class ClaudeClient(ClaudeBase):
         if mode == "research":
             params["tools"] = [{"type": "web_search_20260318", "name": "web_search", "max_uses": max_uses}]
         message = self._send(params, stream, cc, tm.model)
-        blocks = text_blocks(message)
         if mode == "text":
-            return "".join(blocks)
-        return blocks[-1] if blocks else ""
+            return "".join(text_blocks(message))
+        return answer_text(message)
 
     def _send(self, params: dict, stream: bool, cc: CallContext, model: str) -> Any:
         messages = list(params["messages"])

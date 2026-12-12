@@ -228,3 +228,17 @@ def test_mid_stream_error_events_are_classified_by_error_type(error_type, kind):
     claude, _ = client(error)
     with pytest.raises(kind):
         claude.text(CallContext(), "script.write", "S", "P")
+
+
+def test_research_joins_text_blocks_after_the_last_search_result():
+    message = SimpleNamespace(
+        content=[
+            SimpleNamespace(type="text", text="Let me search."),
+            SimpleNamespace(type="web_search_tool_result", content=[]),
+            SimpleNamespace(type="text", text='{"word": "src", '),
+            SimpleNamespace(type="text", text='"count": 3}'),
+        ],
+        stop_reason="end_turn", stop_details=None, usage=_usage(),
+    )
+    claude, _ = client(message)
+    assert claude.research(CallContext(), "script.research", "S", "P", Answer).count == 3

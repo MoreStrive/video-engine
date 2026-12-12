@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import sqlite3
+import time
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
@@ -15,6 +16,18 @@ from engine.util import iso, new_id
 
 
 MANIFEST = "manifest.json"
+
+
+def _replace(src: Path, dst: Path, attempts: int = 5, delay: float = 0.2) -> None:
+    """os.replace, retried on PermissionError (Windows antivirus or indexer briefly locking files)."""
+    for attempt in range(attempts):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(delay)
 
 
 def _sha256_file(path: Path) -> str:
@@ -82,7 +95,7 @@ class ArtifactStore:
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_name(target.name + ".tmp")
         tmp.write_bytes(data)
-        os.replace(tmp, target)
+        _replace(tmp, target)
         return self._insert(episode, kind, version, relative, hashlib.sha256(data).hexdigest(), now)
 
     def put_dir(self, episode: Episode, kind: str, src_dir: Path, now: datetime) -> Artifact:
@@ -101,7 +114,7 @@ class ArtifactStore:
             relative = f"{episode.channel_id}/{episode.id}/{kind}.v{version}"
             target = self.episodes_dir / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(src_dir, target)
+            _replace(src_dir, target)
         except BaseException:
             shutil.rmtree(src_dir, ignore_errors=True)
             raise

@@ -52,7 +52,7 @@ def repo_revision(root: Path) -> str:
 
 
 def load_env(root: Path) -> None:
-    """Read KEY=VALUE lines from <root>/.env into os.environ; never overrides variables already set."""
+    """Read KEY=VALUE lines from <root>/.env into os.environ; never overrides variables that are set and non-empty."""
     path = Path(root) / ".env"
     if not path.is_file():
         return
@@ -64,4 +64,5 @@ def load_env(root: Path) -> None:
         key = key.strip().removeprefix("export ").strip()
         value = value.strip().strip('"').strip("'")
         if key:
-            os.environ.setdefault(key, value)
+            if not os.environ.get(key):
+                os.environ[key] = value

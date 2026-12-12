@@ -116,3 +116,10 @@ def test_smoke_and_run_episode_without_key_exit_2(tmp_path, capsys, monkeypatch)
     assert main(["smoke", "claude"]) == 2
     assert main(["run-episode", "--channel", "example-channel", "--title", "T", "--storage", str(tmp_path)]) == 2
     assert "ANTHROPIC_API_KEY" in capsys.readouterr().err
+
+
+def test_load_env_fills_a_variable_that_is_set_but_empty(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("C_TEST_KEY=filled\n", encoding="utf-8")
+    monkeypatch.setenv("C_TEST_KEY", "")
+    load_env(tmp_path)
+    assert os.environ["C_TEST_KEY"] == "filled"

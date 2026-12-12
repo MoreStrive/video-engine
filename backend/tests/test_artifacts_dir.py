@@ -147,3 +147,32 @@ def test_settings_tmp_and_studio_dirs(tmp_path):
     settings = load_settings(tmp_path, tmp_path / "s")
     assert settings.tmp_dir == tmp_path / "s" / "tmp"
     assert settings.studio_dir == tmp_path / "studio"
+
+
+def test_put_dir_and_put_retry_a_locked_rename(conn, tmp_path, monkeypatch):
+    import os
+
+    import engine.core.artifacts as artifacts
+
+    real = os.replace
+    failures = {"left": 2}
+
+    def flaky(src, dst):
+        if failures["left"] > 0:
+            failures["left"] -= 1
+            raise PermissionError("locked")
+        return real(src, dst)
+
+    monkeypatch.setattr(artifacts.os, "replace", flaky)
+    monkeypatch.setattr(artifacts.time, "sleep", lambda s: None)
+    store = ArtifactStore(conn, tmp_path / "episodes")
+    ep = _episode(conn)
+    assert store.put(ep, "topic", b"{}", ".json", NOW).version == 1
+    assert failures["left"] == 0
+
+    def always(src, dst):
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(artifacts.os, "replace", always)
+    with pytest.raises(PermissionError):
+        store.put_dir(ep, "script", _folder(tmp_path, "s", {"a.txt": "x"}), NOW)
