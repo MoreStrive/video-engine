@@ -25,7 +25,7 @@ class WorkerEnv:
 
     def call_context(self, ctx: WorkerContext) -> CallContext:
         failed = self.episodes_dir / ctx.episode.channel_id / ctx.episode.id / "failed"
-        return CallContext(tally=Tally(), overrides=dict(ctx.profile.models), failed_dir=failed)
+        return CallContext(tally=ctx.tally if ctx.tally is not None else Tally(), overrides=dict(ctx.profile.models), failed_dir=failed)
 
     def estimate(self, ctx: WorkerContext, *tasks: str) -> list[Usage]:
         tokens = self.models.estimate(tasks, ctx.profile.models)

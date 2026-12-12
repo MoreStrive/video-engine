@@ -6,11 +6,14 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from engine.config.schemas import ChannelProfile, FormatPack
 from engine.core.budget import Usage
 from engine.core.episodes import Episode
+
+if TYPE_CHECKING:
+    from engine.adapters.claude import Tally
 
 
 class TransientError(Exception):
@@ -31,6 +34,8 @@ class WorkerContext:
     inputs: dict[str, Path]
     # Rejection or edit note from the human; empty on a first run.
     note: str
+    # Owned by the orchestrator so Claude spend survives a failed run.
+    tally: Tally | None = None
 
 
 @dataclass(frozen=True)

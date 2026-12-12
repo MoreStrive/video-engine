@@ -266,3 +266,33 @@ def test_failure_after_cancel_does_not_change_episode(conn, tmp_path, clock):
     orch, ep = _stale_setup(conn, tmp_path, clock, action)
     assert orch.run_once() is True
     assert orch.episode(ep.id).state == State.VOICING
+
+
+def test_claude_spend_of_a_failed_job_is_recorded(conn, tmp_path, clock):
+    from engine.adapters.claude import FakeClaude
+    from engine.core.budget import Usage
+    from tests.worker_helpers import make_env
+
+    env = make_env(tmp_path, claude=FakeClaude(responses={"x.task": ["bad", "bad", "bad"]}))
+
+    class Spender:
+        name = "script"
+
+        def estimate(self, ctx):
+            return [Usage("claude_tokens", 10)]
+
+        def run(self, ctx):
+            cc = env.call_context(ctx)
+            env.claude.text(cc, "x.task", "sys", "prompt", check=lambda v: ["always wrong"])
+
+    workers = fake_workers()
+    workers["script"] = Spender()
+    orch = build_orchestrator(conn, tmp_path, clock, profiles=AUTO, workers=workers)
+    ep = orch.create_episode("test-channel", "T", TOPIC)
+    orch.run_until_idle()
+    assert orch.episode(ep.id).state == State.FAILED
+    # three attempts of 100 in + 50 out each
+    assert orch.budget.spent(ep.id, "claude_tokens") == 450
+    rows = conn.execute("SELECT SUM(input_tokens), SUM(output_tokens) FROM costs WHERE episode_id = ?",
+                        (ep.id,)).fetchone()
+    assert tuple(rows) == (300, 150)

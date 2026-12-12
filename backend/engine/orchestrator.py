@@ -7,6 +7,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
+from engine.adapters.claude import Tally
 from engine.config.loader import ConfigSet
 from engine.config.schemas import ChannelProfile, FormatPack
 from engine.core.approvals import APPROVED, REJECTED, Approval, ApprovalError, ApprovalService
@@ -237,12 +238,14 @@ class Orchestrator:
         if worker is None:
             self._fail(job, f"ConfigurationError: no worker registered for '{stage.worker}'")
             return
+        tally = Tally()
         ctx = WorkerContext(
             episode=episode,
             profile=profile,
             format=self._format_for(episode, profile, job.stage),
             inputs=self._inputs(episode.id, stage.produces),
             note=job.note,
+            tally=tally,
         )
         try:
             self.budget.check(episode.id, profile.budgets, worker.estimate(ctx))
@@ -254,7 +257,10 @@ class Orchestrator:
                 )
             return
         try:
-            result = worker.run(ctx)
+            try:
+                result = worker.run(ctx)
+            finally:
+                self._record_spend(episode.id, worker.name, tally)  # spent even when the job fails
         except TransientError as exc:
             message = f"TransientError: {exc}"
             if self._is_current(job) and not self.jobs.retry_later(
@@ -268,8 +274,9 @@ class Orchestrator:
             self._fail(job, f"{type(exc).__name__}: {exc}")
             return
         now = self.clock()
-        self.budget.record(episode.id, worker.name, result.usage, now)  # spent either way
-        self.costs.record(episode.id, worker.name, result.costs, now)
+        if not tally.lines:  # a worker that reports usage without using the tally
+            self.budget.record(episode.id, worker.name, result.usage, now)
+            self.costs.record(episode.id, worker.name, result.costs, now)
         if not self._is_current(job):
             if result.dir is not None:
                 shutil.rmtree(result.dir, ignore_errors=True)
@@ -281,6 +288,13 @@ class Orchestrator:
         self.jobs.complete(job.id, now)
         self.episodes.set_state(episode.id, next_state(episode.state), now)
         self.advance(episode.id)
+
+    def _record_spend(self, episode_id: str, worker: str, tally: Tally) -> None:
+        if not tally.lines:
+            return
+        now = self.clock()
+        self.budget.record(episode_id, worker, tally.usage(), now)
+        self.costs.record(episode_id, worker, list(tally.lines), now)
 
     def _clean_tmp(self) -> None:
         if self.tmp_dir is None:
