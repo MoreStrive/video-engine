@@ -296,3 +296,29 @@ def test_claude_spend_of_a_failed_job_is_recorded(conn, tmp_path, clock):
     rows = conn.execute("SELECT SUM(input_tokens), SUM(output_tokens) FROM costs WHERE episode_id = ?",
                         (ep.id,)).fetchone()
     assert tuple(rows) == (300, 150)
+
+
+def test_revise_keeps_a_script_folder_usable_by_the_voice_worker(conn, tmp_path, clock):
+    import shutil
+
+    from engine.workers.voice import VoiceWorker
+    from tests.worker_helpers import FIXTURES, make_env, make_ctx, stage_script
+
+    orch = build_orchestrator(conn, tmp_path, clock)
+    ep = orch.create_episode("test-channel", "T", TOPIC)
+    approve(orch, ep.id)
+    orch.run_until_idle()
+    assert orch.episode(ep.id).state == State.SCRIPT_REVIEW
+    folder = tmp_path / "stage"
+    shutil.copytree(stage_script(tmp_path), folder)
+    orch.artifacts.put_dir(orch.episode(ep.id), "script", folder, clock())
+
+    text = (FIXTURES / "script.write.md").read_text(encoding="utf-8").replace("Every", "Each", 1)
+    orch.revise(ep.id, "script", text.encode("utf-8"), ".md")
+
+    latest = orch.artifacts.latest(ep.id, "script")
+    assert (latest.path / "script.md").read_text(encoding="utf-8") == text
+    assert (latest.path / "sources.json").exists()
+    assert not (latest.path / "factcheck.json").exists()
+    result = VoiceWorker(make_env(tmp_path / "w")).run(make_ctx({"script": latest.path}))
+    assert (result.dir / "narration.wav").exists()

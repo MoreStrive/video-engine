@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
+import tempfile
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -202,10 +203,33 @@ class Orchestrator:
         now = self.clock()
         self.jobs.cancel_open(episode.id, now)
         self.approvals.expire_pending(episode.id, now)
+        current = self.artifacts.latest(episode.id, kind)
+        staged = self._staged_revision(current.path, data) if current is not None else None
         self.artifacts.mark_stale(episode.id, downstream_kinds(kind))
-        self.artifacts.put(episode, kind, data, ext, now)
+        if staged is not None:
+            self.artifacts.put_dir(episode, kind, staged, now)
+        else:
+            self.artifacts.put(episode, kind, data, ext, now)
         self.episodes.set_state(episode.id, target, now, note=f"{kind} revised by hand")
         return self.advance(episode.id)
+
+    def _staged_revision(self, current: Path, data: bytes) -> Path | None:
+        """For a directory artifact (the script): a copy with script.md replaced by the revision."""
+        current = Path(current)
+        if not (current.is_dir() and (current / "manifest.json").exists()):
+            return None
+        root = self.tmp_dir if self.tmp_dir is not None else self.artifacts.episodes_dir.parent / "tmp"
+        root.mkdir(parents=True, exist_ok=True)
+        staged = Path(tempfile.mkdtemp(prefix="revise-", dir=root))
+        try:
+            shutil.copytree(current, staged, dirs_exist_ok=True)
+            for stale in ("manifest.json", "factcheck.json"):  # the fact-check no longer matches
+                (staged / stale).unlink(missing_ok=True)
+            (staged / "script.md").write_bytes(data)
+        except BaseException:
+            shutil.rmtree(staged, ignore_errors=True)
+            raise
+        return staged
 
     def mark_published(self, episode_id: str) -> Episode:
         """v1: the human publishes in YouTube Studio, then records it here."""
