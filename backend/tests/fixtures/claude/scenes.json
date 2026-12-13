@@ -1,0 +1,9 @@
+{
+  "scenes": [
+    {"start_sentence": 0, "transition": "cut", "missing": "",
+     "layers": [{"component": "TitleCard", "props": "{\"title\": \"Every School Bus Rule, Explained\", \"subtitle\": \"Why the yellow giant plays by its own rules\"}"}]},
+    {"start_sentence": 2, "transition": "fade", "missing": "a crash-test dummy inside a bus seat",
+     "layers": [{"component": "BackdropSet", "props": "{\"scene\": \"street\"}"},
+                {"component": "VehicleSet", "props": "{\"object\": \"bus\", \"motion\": \"drive-in\", \"size\": 34}"}]}
+  ]
+}

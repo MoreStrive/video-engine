@@ -1,0 +1,15 @@
+Research this episode for the channel.
+
+Episode title: {{ episode.title }}
+Topic card (JSON): {{ topic | tojson }}
+Format: about {{ format.target_minutes[0] }}-{{ format.target_minutes[1] }} minutes, {{ format.target_words[0] }}-{{ format.target_words[1] }} words of narration.
+
+Use web search. Prefer primary sources: government agencies, official reports, court records, peer-reviewed work, major newspapers and reference works. Find at least 5 and at most 15 distinct sources, each a real page you actually opened.
+
+Return JSON:
+- notes: short factual notes for the script writer; end each note with the tag of the source it comes from, like [s3].
+- sources: [{id, url, title, quote}] with ids 1, 2, 3...; quote is a short exact passage (under 30 words) from that page supporting a note.
+{% if note %}
+
+Reviewer note to address: {{ note }}
+{% endif %}

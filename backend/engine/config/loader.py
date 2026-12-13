@@ -69,6 +69,9 @@ def _validate(model: type[M], data: dict, path: Path) -> M:
 
 
 def _check_refs(cfg: ConfigSet) -> None:
+    for fmt in cfg.formats.values():
+        if fmt.prompts_from is not None and fmt.prompts_from not in cfg.formats:
+            raise ConfigError(f"format '{fmt.id}': prompts_from '{fmt.prompts_from}' is not a known format")
     for profile in cfg.profiles.values():
         where = f"channel '{profile.id}'"
         for format_id in profile.formats:

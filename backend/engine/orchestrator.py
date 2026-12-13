@@ -1,16 +1,20 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sqlite3
+import tempfile
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
+from engine.adapters.claude import Tally
 from engine.config.loader import ConfigSet
 from engine.config.schemas import ChannelProfile, FormatPack
 from engine.core.approvals import APPROVED, REJECTED, Approval, ApprovalError, ApprovalService
 from engine.core.artifacts import ArtifactStore
 from engine.core.budget import BudgetExceeded, BudgetGuard
+from engine.core.costs import CostLedger, Pricing
 from engine.core.episodes import Episode, EpisodeRepo
 from engine.core.jobs import Job, JobQueue, JobStatus
 from engine.core.states import (
@@ -44,17 +48,21 @@ class Orchestrator:
         workers: dict[str, Worker],
         clock: Callable[[], datetime] = utc_now,
         backoff_seconds: float = 30,
+        pricing: Pricing | None = None,
+        tmp_dir: Path | None = None,
     ) -> None:
         self.conn = conn
         self.config = config
         self.workers = workers
         self.clock = clock
         self.backoff_seconds = backoff_seconds
+        self.tmp_dir = Path(tmp_dir) if tmp_dir is not None else None
         self.episodes = EpisodeRepo(conn)
         self.artifacts = ArtifactStore(conn, episodes_dir)
         self.approvals = ApprovalService(conn)
         self.jobs = JobQueue(conn)
         self.budget = BudgetGuard(conn)
+        self.costs = CostLedger(conn, pricing or Pricing.load())
 
     # ---- queries -------------------------------------------------------
 
@@ -68,15 +76,23 @@ class Orchestrator:
     # ---- commands ------------------------------------------------------
 
     def create_episode(
-        self, channel_id: str, title: str, topic: dict, pack_revision: str = "unknown"
+        self,
+        channel_id: str,
+        title: str,
+        topic: dict,
+        pack_revision: str = "unknown",
+        format_id: str | None = None,
     ) -> Episode:
         profile = self.config.profiles.get(channel_id)
         if profile is None:
             raise KeyError(f"unknown channel '{channel_id}'")
+        if format_id is None:
+            format_id = self.config.long_format(profile).id
+        fmt = self.config.formats.get(format_id)
+        if fmt is None or fmt.kind != "long":
+            raise ValueError(f"'{format_id}' is not a long format")
         now = self.clock()
-        episode = self.episodes.create(
-            channel_id, self.config.long_format(profile).id, title, pack_revision, now
-        )
+        episode = self.episodes.create(channel_id, format_id, title, pack_revision, now)
         data = json.dumps(topic, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
         self.artifacts.put(episode, "topic", data, ".json", now)
         return self.advance(episode.id)
@@ -151,6 +167,7 @@ class Orchestrator:
 
     def startup(self) -> int:
         """Call once when the worker process starts (e.g. after a reboot)."""
+        self._clean_tmp()
         recovered = self.jobs.recover_running(self.clock())
         for episode in self.episodes.list_active():
             try:
@@ -186,10 +203,33 @@ class Orchestrator:
         now = self.clock()
         self.jobs.cancel_open(episode.id, now)
         self.approvals.expire_pending(episode.id, now)
+        current = self.artifacts.latest(episode.id, kind)
+        staged = self._staged_revision(current.path, data) if current is not None else None
         self.artifacts.mark_stale(episode.id, downstream_kinds(kind))
-        self.artifacts.put(episode, kind, data, ext, now)
+        if staged is not None:
+            self.artifacts.put_dir(episode, kind, staged, now)
+        else:
+            self.artifacts.put(episode, kind, data, ext, now)
         self.episodes.set_state(episode.id, target, now, note=f"{kind} revised by hand")
         return self.advance(episode.id)
+
+    def _staged_revision(self, current: Path, data: bytes) -> Path | None:
+        """For a directory artifact (the script): a copy with script.md replaced by the revision."""
+        current = Path(current)
+        if not (current.is_dir() and (current / "manifest.json").exists()):
+            return None
+        root = self.tmp_dir if self.tmp_dir is not None else self.artifacts.episodes_dir.parent / "tmp"
+        root.mkdir(parents=True, exist_ok=True)
+        staged = Path(tempfile.mkdtemp(prefix="revise-", dir=root))
+        try:
+            shutil.copytree(current, staged, dirs_exist_ok=True)
+            for stale in ("manifest.json", "factcheck.json"):  # the fact-check no longer matches
+                (staged / stale).unlink(missing_ok=True)
+            (staged / "script.md").write_bytes(data)
+        except BaseException:
+            shutil.rmtree(staged, ignore_errors=True)
+            raise
+        return staged
 
     def mark_published(self, episode_id: str) -> Episode:
         """v1: the human publishes in YouTube Studio, then records it here."""
@@ -222,12 +262,14 @@ class Orchestrator:
         if worker is None:
             self._fail(job, f"ConfigurationError: no worker registered for '{stage.worker}'")
             return
+        tally = Tally()
         ctx = WorkerContext(
             episode=episode,
             profile=profile,
-            format=self._format_for(profile, job.stage),
+            format=self._format_for(episode, profile, job.stage),
             inputs=self._inputs(episode.id, stage.produces),
             note=job.note,
+            tally=tally,
         )
         try:
             self.budget.check(episode.id, profile.budgets, worker.estimate(ctx))
@@ -239,7 +281,10 @@ class Orchestrator:
                 )
             return
         try:
-            result = worker.run(ctx)
+            try:
+                result = worker.run(ctx)
+            finally:
+                self._record_spend(episode.id, worker.name, tally)  # spent even when the job fails
         except TransientError as exc:
             message = f"TransientError: {exc}"
             if self._is_current(job) and not self.jobs.retry_later(
@@ -253,13 +298,37 @@ class Orchestrator:
             self._fail(job, f"{type(exc).__name__}: {exc}")
             return
         now = self.clock()
-        self.budget.record(episode.id, worker.name, result.usage, now)  # spent either way
+        if not tally.lines:  # a worker that reports usage without using the tally
+            self.budget.record(episode.id, worker.name, result.usage, now)
+            self.costs.record(episode.id, worker.name, result.costs, now)
         if not self._is_current(job):
+            if result.dir is not None:
+                shutil.rmtree(result.dir, ignore_errors=True)
             return  # cancelled or the episode moved while the worker ran: discard
-        self.artifacts.put(episode, stage.produces, result.data, result.ext, now)
+        if result.dir is not None:
+            self.artifacts.put_dir(episode, stage.produces, result.dir, now)
+        else:
+            self.artifacts.put(episode, stage.produces, result.data, result.ext, now)
         self.jobs.complete(job.id, now)
         self.episodes.set_state(episode.id, next_state(episode.state), now)
         self.advance(episode.id)
+
+    def _record_spend(self, episode_id: str, worker: str, tally: Tally) -> None:
+        if not tally.lines:
+            return
+        now = self.clock()
+        self.budget.record(episode_id, worker, tally.usage(), now)
+        self.costs.record(episode_id, worker, list(tally.lines), now)
+
+    def _clean_tmp(self) -> None:
+        if self.tmp_dir is None:
+            return
+        self.tmp_dir.mkdir(parents=True, exist_ok=True)
+        for child in self.tmp_dir.iterdir():
+            if child.is_dir():
+                shutil.rmtree(child, ignore_errors=True)
+            else:
+                child.unlink(missing_ok=True)
 
     def run_until_idle(self, max_steps: int = 1000) -> int:
         steps = 0
@@ -272,10 +341,10 @@ class Orchestrator:
     def _profile(self, episode: Episode) -> ChannelProfile:
         return self.config.profiles[episode.channel_id]
 
-    def _format_for(self, profile: ChannelProfile, stage: State) -> FormatPack:
+    def _format_for(self, episode: Episode, profile: ChannelProfile, stage: State) -> FormatPack:
         if stage == State.SHORTS_CUTTING:
             return self.config.short_format(profile)
-        return self.config.long_format(profile)
+        return self.config.formats[episode.format_id]
 
     def _inputs(self, episode_id: str, produces: str) -> dict[str, Path]:
         inputs: dict[str, Path] = {}

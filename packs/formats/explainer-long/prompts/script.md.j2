@@ -1,0 +1,29 @@
+Write the narration script for "{{ episode.title }}".
+
+Length: {{ format.target_words[0] }}-{{ format.target_words[1] }} words (source tags and headings do not count).
+{% if outline %}
+Outline (JSON): {{ outline | tojson }}
+{% endif %}
+
+Sources you may cite:
+{% for s in sources %}
+[s{{ s.id }}] {{ s.title }}: "{{ s.quote }}"
+{% endfor %}
+
+Rules:
+- Markdown only. Start with the hook as plain paragraphs, no heading. Then one "## " heading per chapter. Put the recap and the call to action at the end of the last chapter.
+- Every sentence with a fact, number, name or date ends with its source tag before the final punctuation, like "...in 1977 [s5]." Use only the tags listed above.
+- Spoken sentences of 8-20 words. No lists, tables, bold, links, emoji or stage directions.
+- Write numbers the way a narrator says them. Write "US", not "U.S.".
+{% if previous %}
+
+This is a revision. Keep what works in the previous script and change what the reviewer asked for.
+Previous script:
+<<<
+{{ previous }}
+>>>
+{% endif %}
+{% if note %}
+
+Reviewer note: {{ note }}
+{% endif %}

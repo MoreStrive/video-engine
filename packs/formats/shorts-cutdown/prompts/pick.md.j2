@@ -1,0 +1,18 @@
+Choose {{ rules.count }} YouTube Shorts from the episode "{{ episode.title }}".
+
+Sentences (index, start-end in seconds, text):
+{% for s in sentences %}
+[{{ s.index }}] {{ "%.1f" | format(s.start) }}-{{ "%.1f" | format(s.end) }} {{ s.text }}
+{% endfor %}
+
+Rules:
+- Each Short is a run of consecutive sentences from start_sentence to end_sentence. It lasts from the start of the first sentence to the end of the last: between {{ rules.min_seconds }} and {{ rules.max_seconds }} seconds.
+- Shorts must not overlap.
+- hook: an on-screen line of at most 80 characters{% if not rules.allow_hook_line %} (it will not be shown, keep it short){% endif %}.
+- why: one sentence on why this clip works on its own.
+
+Return JSON: picks [{start_sentence, end_sentence, hook, why}] with exactly {{ rules.count }} items.
+{% if note %}
+
+Reviewer note: {{ note }}
+{% endif %}

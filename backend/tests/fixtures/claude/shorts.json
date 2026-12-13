@@ -1,0 +1,7 @@
+{
+  "picks": [
+    {"start_sentence": 0, "end_sentence": 7, "hook": "Why are school buses yellow?", "why": "Opens on a familiar mystery and answers it."},
+    {"start_sentence": 8, "end_sentence": 15, "hook": "The color was a 1939 decision", "why": "A surprising origin with a clear payoff."},
+    {"start_sentence": 20, "end_sentence": 27, "hook": "Never pass a stopped school bus", "why": "Practical rule every driver needs."}
+  ]
+}

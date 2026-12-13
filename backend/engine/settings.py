@@ -21,6 +21,15 @@ class Settings:
     def episodes_dir(self) -> Path:
         return self.storage_dir / "episodes"
 
+    @property
+    def tmp_dir(self) -> Path:
+        """Scratch space for directory artifacts; same volume as episodes so renames are atomic."""
+        return self.storage_dir / "tmp"
+
+    @property
+    def studio_dir(self) -> Path:
+        return self.root / "studio"
+
 
 def load_settings(root: Path | None = None, storage_dir: Path | None = None) -> Settings:
     root = Path(root) if root is not None else DEFAULT_ROOT
@@ -40,3 +49,20 @@ def repo_revision(root: Path) -> str:
     except (OSError, subprocess.SubprocessError):
         return "unknown"
     return result.stdout.strip() if result.returncode == 0 and result.stdout.strip() else "unknown"
+
+
+def load_env(root: Path) -> None:
+    """Read KEY=VALUE lines from <root>/.env into os.environ; never overrides variables that are set and non-empty."""
+    path = Path(root) / ".env"
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip().removeprefix("export ").strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            if not os.environ.get(key):
+                os.environ[key] = value

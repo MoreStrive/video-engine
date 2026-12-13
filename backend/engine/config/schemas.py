@@ -48,6 +48,11 @@ class Budgets(Strict):
     gpu_minutes_per_episode: float = Field(gt=0)
 
 
+class Ideas(Strict):
+    per_run: int = Field(default=5, ge=1, le=20)
+    outlier_ratio: float = Field(default=3.0, gt=1)
+
+
 class ChannelProfile(Strict):
     id: str = Field(pattern=ID_PATTERN)
     name: str
@@ -60,6 +65,7 @@ class ChannelProfile(Strict):
     approval_gates: list[str]
     cadence: Cadence
     idea_sources: IdeaSources = Field(default_factory=IdeaSources)
+    ideas: Ideas = Field(default_factory=Ideas)
     packaging: Packaging
     budgets: Budgets
     models: dict[str, str] = Field(default_factory=dict)
@@ -99,6 +105,9 @@ class FormatPack(Strict):
     structure: list[str] = Field(default_factory=list)
     derive_from: str | None = None
     shorts: ShortsRules | None = None
+    prompts_from: str | None = None
+    chapters: int | None = Field(default=None, ge=1, le=12)
+    web_search_max_uses: int = Field(default=20, ge=1, le=50)
 
     @model_validator(mode="after")
     def _check_kind(self) -> "FormatPack":
