@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f7f7f5;
+  --foreground: #20231f;
+  --muted: #73786f;
+  --border: #e6e8e2;
+  --card: #ffffff;
+  --accent: #336b52;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Be Vietnam Pro", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: "Be Vietnam Pro", Arial, sans-serif; }
+button, input, select, textarea { font: inherit; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { width: 100%; min-width: 0; max-width: 100%; }
+label, form, main, section, article, aside { min-width: 0; }
